@@ -1,0 +1,10 @@
+{
+  "name": "ynews-filter",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Yahoo!ニュースのタイトル一覧から禁止ワードに一致する記事を非表示にする Chrome 拡張",
+  "scripts": {
+    "test": "node --test test/*.js"
+  }
+}

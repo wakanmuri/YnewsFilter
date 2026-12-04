@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>YnewsFilter 設定</title>
+  <style>
+    body { font-family: -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif; margin: 24px; max-width: 720px; color: #222; }
+    h1 { font-size: 20px; }
+    textarea { width: 100%; height: 320px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; box-sizing: border-box; }
+    .hint { color: #555; font-size: 13px; line-height: 1.6; }
+    code { background: #f2f2f2; padding: 1px 4px; border-radius: 3px; }
+    button { padding: 6px 16px; font-size: 14px; cursor: pointer; }
+    #status { margin-left: 12px; font-size: 13px; }
+    .error { color: #b00020; }
+    .ok { color: #1b7f3b; }
+    #errors { color: #b00020; font-size: 13px; margin: 8px 0; }
+    #warnings { color: #8a5300; font-size: 13px; margin: 8px 0; }
+    #testResult { font-size: 13px; margin-top: 4px; }
+    fieldset { margin-top: 24px; border: 1px solid #ddd; border-radius: 6px; padding: 12px 16px; }
+    input[type="text"] { width: 100%; box-sizing: border-box; padding: 6px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1>YnewsFilter 設定</h1>
+  <p class="hint">
+    1 行に 1 つの禁止ワードを書きます。記事タイトルまたはメディア名に含まれると非表示になります。<br>
+    大文字小文字は区別します（<code>abc</code> は「ABC」に一致しません）。<code>re:</code> で始めると正規表現になります（例: <code>re:^PR[：:]</code>）。<code>#</code> で始まる行はコメントです。<br>
+    正規表現で大文字小文字を区別したくないときは <code>(?i:…)</code> で囲みます（例: <code>re:(?i:abc)</code>）。
+  </p>
+
+  <textarea id="rules" spellcheck="false" placeholder="# メディア名&#10;産経新聞&#10;re:(芸能|ゴシップ)&#10;# 人名&#10;山田太郎"></textarea>
+
+  <div id="errors"></div>
+  <div id="warnings"></div>
+  <p>
+    <button id="save">保存</button>
+    <span id="status"></span>
+  </p>
+  <p>
+    <button id="export" type="button">テキストに書き出す</button>
+    <button id="import" type="button">テキストから読み込む</button>
+    <input type="file" id="importFile" accept=".txt,text/plain" hidden>
+    <span class="hint">読み込んだ内容は保存ボタンを押すまで反映されません。</span>
+  </p>
+  <h2 style="font-size:16px;margin-top:24px">フォルダとの同期（任意）</h2>
+  <p class="hint">使わなくても、禁止ワードはこのブラウザの中に保存されます。複数のパソコンで同じ禁止ワードを使いたいときだけ設定してください。</p>
+  <p>
+    <button id="driveChange" type="button">保存先を選ぶ（変更）</button>
+    <button id="driveLoad" type="button">Drive の NGwords.txt を読み込む</button>
+  </p>
+  <p class="hint" id="driveHint">
+    禁止ワードを保存・追加・削除すると、保存先フォルダの <code>NGwords.txt</code> が自動で更新されます。内容を変えるときは、前の内容が <code>NGwords-yyyymmdd.txt</code> に残ります（同じ日は上書き）。
+    YnewsFilter は記事ページを開くと、この <code>NGwords.txt</code> の最新版を読み込みます。
+    保存先には、Google Drive for desktop・Dropbox・iCloud Drive などで同期されるフォルダ（例: 「マイドライブ/YnewsFilter」）を選びます。
+  </p>
+
+  <fieldset>
+    <legend>非表示にする枠</legend>
+    <label><input type="checkbox" id="blockAds"> 「広告」が含まれる枠（記事フィード内）</label><br>
+    <label><input type="checkbox" id="blockSideAds"> 右カラムの広告</label><br>
+    <label><input type="checkbox" id="blockLive"> 「Yahoo!ニュース ライブ」の枠</label><br>
+    <label><input type="checkbox" id="blockYcomTrend"> 「ヤフコメ トレンド」の枠</label>
+    <p class="hint">変更はすぐ反映されます（保存ボタンは不要です）。</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>テスト</legend>
+    <input type="text" id="sample" placeholder="タイトルかメディア名を入力すると、一致するルールを表示します">
+    <div id="testResult"></div>
+  </fieldset>
+
+  <script src="../src/matcher.js"></script>
+  <script src="../src/rules-edit.js"></script>
+  <script src="../src/drive.js"></script>
+  <script src="../src/drive-folder.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

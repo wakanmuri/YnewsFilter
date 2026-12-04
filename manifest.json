@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "YnewsFilter",
+  "version": "1.0.0",
+  "description": "Yahoo!ニュースのタイトル一覧から、禁止ワード（正規表現対応）に一致する記事を非表示にします。",
+  "permissions": ["storage", "contextMenus"],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "YnewsFilter",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://news.yahoo.co.jp/*"],
+      "js": ["src/matcher.js", "src/rules-edit.js", "src/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  }
+}

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>YnewsFilter</title>
+  <style>
+    body { font-family: -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif; width: 320px; margin: 0; padding: 12px; color: #222; font-size: 13px; }
+    header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+    h1 { font-size: 15px; margin: 0; }
+    #count { color: #555; }
+    form { display: flex; gap: 6px; }
+    input[type="text"] { flex: 1; padding: 6px; font-size: 13px; box-sizing: border-box; min-width: 0; }
+    button { padding: 6px 10px; font-size: 13px; cursor: pointer; }
+    #message { min-height: 18px; margin: 6px 0; font-size: 12px; }
+    .error { color: #b00020; }
+    .ok { color: #1b7f3b; }
+    ul { list-style: none; padding: 0; margin: 4px 0 0; max-height: 300px; overflow-y: auto; border-top: 1px solid #eee; }
+    li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 2px; border-bottom: 1px solid #eee; }
+    code { font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
+    .remove { border: none; background: transparent; color: #888; font-size: 16px; padding: 0 4px; }
+    .remove:hover { color: #b00020; }
+    .empty { color: #888; padding: 8px 0; }
+    footer { margin-top: 10px; text-align: right; }
+    a { color: #1a5fb4; }
+    .hint { color: #777; font-size: 11px; margin: 4px 0 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>YnewsFilter</h1>
+    <span id="count"></span>
+  </header>
+
+  <form id="addForm">
+    <input type="text" id="word" placeholder="禁止ワードを入力" autocomplete="off" spellcheck="false">
+    <button type="submit">追加</button>
+  </form>
+  <p class="hint">「re:」で始めると正規表現になります（例: re:^PR）。</p>
+  <div id="message"></div>
+
+  <ul id="list"></ul>
+  <p class="empty" id="empty" hidden>まだ禁止ワードはありません。</p>
+
+  <footer>
+    <a href="#" id="openOptions">詳細設定（一括編集・枠の設定）</a>
+  </footer>
+  <div id="driveBox" hidden>
+    <p class="hint" id="driveStatus"></p>
+    <button type="button" id="driveAllow">Drive を許可</button>
+  </div>
+
+  <script src="../src/matcher.js"></script>
+  <script src="../src/rules-edit.js"></script>
+  <script src="../src/drive.js"></script>
+  <script src="../src/drive-folder.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
