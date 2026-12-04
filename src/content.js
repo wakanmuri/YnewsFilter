@@ -110,13 +110,32 @@
   // 照合対象: タイトルと、メディア名。
   // メディア名は「最初に見つかる短い span」。ランキングではカード全体がリンクになり、
   // 順位の数字（span）もリンク内にあるため、数字だけのものは除く。
+  // 見出し: リンクの中で、いちばん長い文字のまとまり。
+  // スマホ版やランキングではカード全体がリンクで、媒体名・日時・コメント数も中に入るため、
+  // リンク全体の文字ではなく、文字を直接持つ要素ごとに比べる。日時（time）を含む要素は除く。
+  function titleOf(link) {
+    let best = '';
+    const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const el = node.parentElement;
+      if (!node.textContent.trim() || el.closest(`[${ADD_ATTR}], time`)) continue;
+      const text =
+        el === link
+          ? [...link.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent).join('').trim()
+          : el.querySelector('time') ? '' : el.textContent.trim();
+      if (text.length > best.length) best = text;
+    }
+    return best || link.textContent.trim();
+  }
+
   function fieldsOf(card, link) {
-    const title = link.textContent.trim();
+    const title = titleOf(link);
     let media = '';
     for (const span of card.querySelectorAll('span')) {
       if (span.closest('button')) continue;
       const text = span.textContent.trim();
-      if (text && text.length <= 40 && !/^\d+$/.test(text)) {
+      // 数字だけ（ランキングの順位）と、記号だけ（スマホ版トピックスの「;」など）は媒体名ではない。
+      if (text && text.length <= 40 && !/^\d+$/.test(text) && /[\p{L}]/u.test(text)) {
         media = text;
         break;
       }
@@ -239,15 +258,36 @@
     editInput.select();
   }
 
-  // 要素内の文字が占める矩形（写真などの要素の箱は含めない）。
+  // 文字を切り取って見せている枠（overflow が visible でない祖先）の重なり。
+  // スマホ版の見出しは 3 行などで切られ、見えない行の文字も矩形を持つため、それを除くのに使う。
+  function clipBoxOf(el, root) {
+    let box = null;
+    for (let a = el; a && a !== root.parentElement; a = a.parentElement) {
+      const style = getComputedStyle(a);
+      if (style.overflowX === 'visible' && style.overflowY === 'visible') continue;
+      const r = a.getBoundingClientRect();
+      box = box
+        ? { left: Math.max(box.left, r.left), top: Math.max(box.top, r.top), right: Math.min(box.right, r.right), bottom: Math.min(box.bottom, r.bottom) }
+        : { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    }
+    return box;
+  }
+
+  // 要素内の、見えている文字が占める矩形（写真などの要素の箱は含めない）。
   function textRects(el) {
     const rects = [];
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       if (!node.textContent.trim() || node.parentElement.closest(`[${ADD_ATTR}]`)) continue;
+      const clip = clipBoxOf(node.parentElement, el);
       range.selectNodeContents(node);
-      rects.push(...range.getClientRects());
+      for (const r of range.getClientRects()) {
+        const box = clip
+          ? { left: Math.max(r.left, clip.left), top: Math.max(r.top, clip.top), right: Math.min(r.right, clip.right), bottom: Math.min(r.bottom, clip.bottom) }
+          : r;
+        if (box.right > box.left && box.bottom > box.top) rects.push(box);
+      }
     }
     return rects;
   }
@@ -264,12 +304,14 @@
     return area;
   }
 
-  // ボタンは右下に置く。トピックス欄の写真枠のように見出しが下端にあって文字に重なるときは、
-  // 右上も試し、重なりの少ないほうに置く。
+  // ボタンは右下に置く。文字に重なるときは、右上（トピックス欄の写真枠など、見出しが下端にあるカード）、
+  // 左下（スマホ版の、左に写真があるカード）の順に試し、重なりの少ないところに置く。
   const BUTTON_SPOTS = [
-    { top: '', bottom: '4px' },
-    { top: '4px', bottom: '' },
+    { top: '', bottom: '4px', left: '', right: '30px' },
+    { top: '4px', bottom: '', left: '', right: '30px' },
+    { top: '', bottom: '4px', left: '4px', right: '' },
   ];
+  const TOUCH_AREA = 25; // px²。2px の余白に、ボタンの縁が接する程度
   function placeAddButton(button, card) {
     const setSpot = (spot) => Object.assign(button.style, spot);
     setSpot(BUTTON_SPOTS[0]);
@@ -278,7 +320,9 @@
     let best = null;
     for (const spot of BUTTON_SPOTS) {
       setSpot(spot);
-      const area = overlapArea(button.getBoundingClientRect(), texts);
+      // 文字の周りの余白に少しかかるだけ（面積が小さい）なら、重なりなしとみなして位置をそろえる。
+      const raw = overlapArea(button.getBoundingClientRect(), texts);
+      const area = raw <= TOUCH_AREA ? 0 : raw;
       if (!best || area < best.area) best = { spot, area };
       if (area === 0) break;
     }
@@ -298,7 +342,7 @@
     button.textContent = '非表示';
     button.title = '禁止ワードを追加';
     button.style.cssText = [
-      'position:absolute', 'right:30px', 'bottom:4px', 'z-index:2',
+      'position:absolute', 'z-index:2',
       'font:11px/1.4 sans-serif', 'padding:2px 6px', 'border:1px solid #999',
       'border-radius:4px', 'background:#fff', 'color:#555', 'cursor:pointer',
     ].join(';');
@@ -380,7 +424,7 @@
       const row = document.createElement('div');
       row.style.cssText = 'padding:4px 0;border-bottom:1px solid #555;';
       const title = document.createElement('div');
-      title.textContent = link ? link.textContent.trim().slice(0, 60) : '(タイトル不明)';
+      title.textContent = link ? titleOf(link).slice(0, 60) : '(タイトル不明)';
       const reason = document.createElement('div');
       reason.textContent = `← 語：${card.getAttribute(HIDDEN_ATTR)}`;
       reason.style.cssText = 'color:#ffd27a;font-size:12px;';

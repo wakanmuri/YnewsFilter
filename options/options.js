@@ -165,7 +165,7 @@
     // Brave は File System Access API を初期状態で無効にしている（navigator.brave は Brave だけにある）。
     const message = navigator.brave
       ? 'Brave ではこの機能が初期状態で無効です。brave://flags/#file-system-access-api を開いて「Enabled」にし、Brave を再起動してください。'
-      : 'このブラウザでは Drive フォルダへの書き出しを使えません（Chrome をお使いください）。';
+      : 'このブラウザではフォルダとの同期を使えません（パソコン版の Chrome・Edge で使えます）。禁止ワードは「テキストに書き出す」で保存できます。';
     setDriveHint(message, 'error');
   }
 

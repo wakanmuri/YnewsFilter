@@ -1,18 +1,24 @@
 # YnewsFilter
 
-[Yahoo!ニュース](https://news.yahoo.co.jp/) の記事一覧から、読みたくない記事を隠す Chrome 拡張機能です。
+[Yahoo!ニュース](https://news.yahoo.co.jp/) の記事一覧から、読みたくない記事を隠すブラウザの拡張機能です。パソコンの Chrome・Edge・Brave・Firefox と、スマホの Firefox（Android）で使えます。
 
 人名やメディア名などの「禁止ワード」を登録しておくと、タイトルや媒体名にその語を含む記事が一覧から消えます。広告の枠などもまとめて隠せます。
 
 - 禁止ワードはあなたのブラウザの中にだけ保存され、外部には送信しません。
-- Yahoo! JAPAN とは関係のない、個人が作った非公式の拡張機能です。Chrome ウェブストアには載せていません。
+- Yahoo! JAPAN とは関係のない、個人が作った非公式の拡張機能です。Chrome ウェブストアや Firefox のアドオンサイトには載せていません。
 - 無保証です。Yahoo!ニュースの画面が変わると、うまく動かなくなることがあります。
 
 ## 使えるブラウザ
 
-パソコン版の Chrome で動かしています。Microsoft Edge や Brave など、Chrome と同じ仕組みのブラウザでも入れられます。スマートフォンでは使えません。
+| ブラウザ | 入れ方 |
+| --- | --- |
+| Chrome・Edge・Brave（パソコン） | [Chrome などに入れる](#chrome-などに入れる) |
+| Firefox（パソコン） | [Firefox に入れる](#firefox-に入れるパソコンスマホ) |
+| Firefox（Android スマホ） | [Firefox に入れる](#firefox-に入れるパソコンスマホ) |
 
-## インストール
+iPhone では使えません（iPhone の Firefox は拡張機能に対応していないため）。スマホ版 Chrome も拡張機能に対応していません。
+
+## Chrome などに入れる
 
 ストアを通さずに入れるので、少しだけ手順があります。5 分ほどで終わります。
 
@@ -43,6 +49,34 @@
 ### 起動時に出る警告について
 
 Chrome を起動したときに「デベロッパー モードの拡張機能を無効にする」という案内が出ることがあります。ストアを通さずに入れた拡張機能があると出る案内です。「×」で閉じれば、そのまま使えます。
+
+## Firefox に入れる（パソコン・スマホ）
+
+Firefox 用は、Mozilla の確認（署名）を受けた 1 つのファイル `ynewsfilter.xpi` で配っています。パソコンもスマホも同じファイルです。Firefox 128 以降が必要です。
+
+### スマホ（Android）
+
+1. スマホの Firefox で [最新版の ynewsfilter.xpi](https://github.com/wakanmuri/YnewsFilter/releases/latest/download/ynewsfilter.xpi) を開き、ダウンロードします。
+2. 隠しメニューを出します。Firefox の「設定」→ いちばん下の「Firefox について」を開き、Firefox のロゴを 5 回続けてタップします。「デバッグメニューが有効になりました」と出れば成功です。
+3. 「設定」に戻ると「**ファイルから拡張機能をインストール**」（Install extension from file）が増えています。押して、ダウンロードした `ynewsfilter.xpi` を選びます。
+4. 確認が出たら「追加」を押します。
+5. Yahoo!ニュースを開きます。記事が隠れないときは、Firefox のメニュー →「拡張機能」→「YnewsFilter」を開き、「**アクセスを許可する**」を押してください（下の「Firefox で記事が隠れないとき」も参照）。
+
+ツールバーのアイコンの代わりに、Firefox のメニュー（︙）→「拡張機能」→「YnewsFilter」から、禁止ワードの一覧や設定画面を開けます。
+
+### パソコン
+
+1. Firefox で [最新版の ynewsfilter.xpi](https://github.com/wakanmuri/YnewsFilter/releases/latest/download/ynewsfilter.xpi) を開きます。
+2. 「追加」を押します。
+
+### Firefox で記事が隠れないとき
+
+Firefox では、入れた直後に Yahoo!ニュースのページへのアクセスが許可されていないことがあります。拡張機能のアイコン（スマホはメニュー →「拡張機能」→「YnewsFilter」）を開くと、「アクセスを許可する」ボタンが出ます。押して許可してください。
+
+### Firefox でできないこと
+
+- 右クリックで追加する機能は、スマホにはありません。記事の「非表示」ボタンを使ってください。
+- 複数のパソコンでのフォルダ同期は使えません。禁止ワードは設定画面の「テキストに書き出す」「テキストから読み込む」で移せます。
 
 ## 使い方
 
@@ -86,6 +120,12 @@ Chrome を起動したときに「デベロッパー モードの拡張機能を
 
 ## 更新のしかた
 
+### Firefox
+
+最新版の `ynewsfilter.xpi` を、入れたときと同じ手順でもう一度入れます。禁止ワードはそのまま残ります。
+
+### Chrome など
+
 新しい版が出たら、次の手順で入れ替えます。
 
 1. 念のため、設定画面の「テキストに書き出す」で禁止ワードを保存しておきます。
@@ -95,7 +135,7 @@ Chrome を起動したときに「デベロッパー モードの拡張機能を
 
 フォルダの場所や名前が変わると、ブラウザは別の拡張機能として扱い、登録した禁止ワードが見えなくなります。そのときは、1 で書き出したファイルを設定画面の「テキストから読み込む」で戻してください。
 
-## 複数のパソコンで同じ禁止ワードを使う（任意）
+## 複数のパソコンで同じ禁止ワードを使う（任意・Chrome 系のみ）
 
 使わなくても困りません。設定しなければ、禁止ワードはそのブラウザの中だけに保存されます。
 
@@ -118,18 +158,34 @@ Google Drive for desktop・Dropbox・iCloud Drive など、パソコン間で同
 ## 開発者向け
 
 ```bash
-npm test   # 照合・編集・同期ロジックの単体テスト（node --test）
+npm test               # 照合・編集・同期ロジックの単体テスト（node --test）
+npm run build:firefox  # Firefox 用の一式を dist/firefox に作る
+npm run lint:firefox   # Mozilla の web-ext で検査する
 ```
+
+### Firefox 版のリリース（作者向け）
+
+Chrome 用の `manifest.json` を元に、`scripts/build-firefox.mjs` が Firefox 用の差分（`background.scripts`、アドオン ID など）を足して `dist/firefox` に出します。
+
+1. `manifest.json` と `package.json` の `version` を上げます（Mozilla は同じ版を 2 度署名しません）。
+2. [addons.mozilla.org の API キーのページ](https://addons.mozilla.org/developers/addon/api/key/) で発行したキーを環境変数に入れて、署名します。ストアには載らない「unlisted」で署名します。
+
+   ```bash
+   WEB_EXT_API_KEY=... WEB_EXT_API_SECRET=... npm run sign:firefox
+   ```
+
+3. `dist/firefox-signed/` にできた `.xpi` を `ynewsfilter.xpi` という名前にして、GitHub の Release に添付します。README のダウンロードリンクは、最新の Release のこのファイルを指しています。
 
 | パス | 役割 |
 | --- | --- |
-| `manifest.json` | 拡張機能の定義（権限は `storage` と `contextMenus`、動作先は `news.yahoo.co.jp`） |
+| `manifest.json` | 拡張機能の定義（Chrome 用。権限は `storage` と `contextMenus`、動作先は `news.yahoo.co.jp`） |
 | `src/matcher.js` | 禁止ワードの解析と照合（DOM に依存しない純粋関数） |
 | `src/rules-edit.js` | 禁止ワードの追加・削除・重複チェック（純粋関数） |
 | `src/content.js` | Yahoo!ニュースの記事カードを探して隠す。「非表示」ボタンと件数表示 |
 | `src/background.js` | 右クリックメニューと、フォルダ同期（Service Worker） |
 | `src/drive.js` | `NGwords.txt` の読み書きの決まり（保存先に依存しない） |
-| `src/drive-folder.js` | 保存先フォルダの選択と読み書き（File System Access API） |
+| `src/drive-folder.js` | 保存先フォルダの選択と読み書き（File System Access API。Chrome 系のみ） |
+| `scripts/build-firefox.mjs` | Firefox 用の一式を作る |
 | `popup/` | ツールバーのアイコンの画面 |
 | `options/` | 設定画面 |
 | `icons/` | アイコン |
@@ -138,6 +194,7 @@ npm test   # 照合・編集・同期ロジックの単体テスト（node --tes
 仕組みの注意:
 
 - 記事カードは「`/articles/` へのリンクを含む要素」として探します。Yahoo!ニュースのクラス名は変わるため使っていません。
+- 見出しは「リンクの中でいちばん長い文字のまとまり」として取ります。スマホ版やランキングではカード全体がリンクで、媒体名や日時も中に入るためです。
 - 媒体名は「カード内で最初に見つかる短い `span`」として推定しています。画面の作りが変わって取れなくなったら、`src/content.js` の `fieldsOf` を直します。
 - 正規表現は 200 文字までに制限しています。極端に複雑な式はページを遅くするためです。
 

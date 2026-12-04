@@ -1,10 +1,13 @@
 {
   "name": "ynews-filter",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "license": "MIT",
-  "description": "Yahoo!ニュースのタイトル一覧から禁止ワードに一致する記事を非表示にする Chrome 拡張",
+  "description": "Yahoo!ニュースのタイトル一覧から禁止ワードに一致する記事を非表示にするブラウザ拡張（Chrome・Firefox）",
   "scripts": {
-    "test": "node --test test/*.js"
+    "test": "node --test test/*.js",
+    "build:firefox": "node scripts/build-firefox.mjs",
+    "lint:firefox": "npm run build:firefox && npx --yes web-ext@8 lint --source-dir dist/firefox",
+    "sign:firefox": "npm run build:firefox && npx --yes web-ext@8 sign --source-dir dist/firefox --artifacts-dir dist/firefox-signed --channel unlisted"
   }
 }

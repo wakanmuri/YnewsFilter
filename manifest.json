@@ -1,9 +1,15 @@
 {
   "manifest_version": 3,
   "name": "YnewsFilter",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Yahoo!ニュースのタイトル一覧から、禁止ワード（正規表現対応）に一致する記事を非表示にします。",
-  "permissions": ["storage", "contextMenus"],
+  "permissions": [
+    "storage",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "https://news.yahoo.co.jp/*"
+  ],
   "background": {
     "service_worker": "src/background.js"
   },
@@ -23,8 +29,14 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://news.yahoo.co.jp/*"],
-      "js": ["src/matcher.js", "src/rules-edit.js", "src/content.js"],
+      "matches": [
+        "https://news.yahoo.co.jp/*"
+      ],
+      "js": [
+        "src/matcher.js",
+        "src/rules-edit.js",
+        "src/content.js"
+      ],
       "run_at": "document_idle"
     }
   ],

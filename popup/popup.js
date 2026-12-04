@@ -92,11 +92,26 @@
     }
   });
 
+  // Firefox では、Yahoo!ニュースのページへのアクセス許可が入れた直後に付いていないことがある。
+  // 許可が無いと記事を隠せないので、ここで知らせて、ボタンから許可を求める（Chrome は入れた時点で付く）。
+  const YAHOO_ORIGINS = { origins: ['https://news.yahoo.co.jp/*'] };
+  const accessBox = document.getElementById('accessBox');
+  async function checkAccess() {
+    if (!chrome.permissions || !chrome.permissions.contains) return;
+    accessBox.hidden = await chrome.permissions.contains(YAHOO_ORIGINS);
+  }
+  document.getElementById('accessAllow').addEventListener('click', async () => {
+    await chrome.permissions.request(YAHOO_ORIGINS);
+    checkAccess();
+  });
+  checkAccess();
+
   chrome.storage.local.get({ rulesText: '', driveStatus: null }, (items) => {
     rulesText = items.rulesText;
     render();
     showDriveStatus(items.driveStatus);
-    input.focus();
+    // スマホではキーボードが勝手に開かないよう、フォーカスしない。
+    if (!matchMedia('(pointer: coarse)').matches) input.focus();
   });
 
   chrome.storage.onChanged.addListener((changes, area) => {

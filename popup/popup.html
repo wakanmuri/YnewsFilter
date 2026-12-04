@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>YnewsFilter</title>
   <style>
     body { font-family: -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif; width: 320px; margin: 0; padding: 12px; color: #222; font-size: 13px; }
@@ -23,6 +24,14 @@
     footer { margin-top: 10px; text-align: right; }
     a { color: #1a5fb4; }
     .hint { color: #777; font-size: 11px; margin: 4px 0 0; }
+    #accessBox { background: #fff4e5; border: 1px solid #e0a040; border-radius: 6px; padding: 8px; margin-bottom: 10px; }
+    #accessBox p { margin: 0 0 6px; }
+    /* スマホ版 Firefox ではポップアップが画面いっぱいに開くので、幅を固定しない */
+    @media (pointer: coarse) {
+      body { width: auto; font-size: 15px; }
+      input[type="text"], button { font-size: 16px; }
+      ul { max-height: none; }
+    }
   </style>
 </head>
 <body>
@@ -30,6 +39,11 @@
     <h1>YnewsFilter</h1>
     <span id="count"></span>
   </header>
+
+  <div id="accessBox" hidden>
+    <p>Yahoo!ニュースのページへのアクセスがまだ許可されていません。許可するまで記事は隠れません。</p>
+    <button type="button" id="accessAllow">アクセスを許可する</button>
+  </div>
 
   <form id="addForm">
     <input type="text" id="word" placeholder="禁止ワードを入力" autocomplete="off" spellcheck="false">

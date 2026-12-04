@@ -1,5 +1,9 @@
 // 右クリックメニューからの追加、Google Drive（ローカルフォルダ）との同期（Service Worker）。
-importScripts('matcher.js', 'rules-edit.js', 'drive.js', 'drive-folder.js');
+// Chrome は Service Worker なので importScripts で読み込む。
+// Firefox は manifest の background.scripts で先に読み込み済み（importScripts は無い）。
+if (typeof importScripts === 'function') {
+  importScripts('matcher.js', 'rules-edit.js', 'drive.js', 'drive-folder.js');
+}
 
 const MENU_ID = 'ynews-add-selection';
 const FLASH_MS = 1500;
@@ -36,7 +40,11 @@ async function folderStore() {
   return Folder.createStore(dir);
 }
 
+// 右クリックメニューは、スマホ版 Firefox には無い。
+const hasMenus = Boolean(chrome.contextMenus);
+
 chrome.runtime.onInstalled.addListener(() => {
+  if (!hasMenus) return;
   chrome.contextMenus.create({
     id: MENU_ID,
     title: 'YnewsFilter: 「%s」を非表示にする',
@@ -45,12 +53,13 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 
 function flashBadge(text, color) {
+  if (!chrome.action.setBadgeText) return;
   chrome.action.setBadgeBackgroundColor({ color });
   chrome.action.setBadgeText({ text });
   setTimeout(() => chrome.action.setBadgeText({ text: '' }), FLASH_MS);
 }
 
-chrome.contextMenus.onClicked.addListener((info) => {
+if (hasMenus) chrome.contextMenus.onClicked.addListener((info) => {
   if (info.menuItemId !== MENU_ID) return;
   const selected = (info.selectionText || '').trim();
 
