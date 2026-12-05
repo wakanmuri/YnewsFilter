@@ -52,13 +52,13 @@ Chrome を起動したときに「デベロッパー モードの拡張機能を
 
 ## Firefox に入れる（パソコン・スマホ）
 
-Firefox 用は、Mozilla の確認（署名）を受けた 1 つのファイル `ynewsfilter.xpi` で配っています。パソコンもスマホも同じファイルです。Firefox 128 以降が必要です。
+Firefox 用は、Mozilla の確認（署名）を受けた 1 つのファイルで配っています。ファイル名は `ynewsfilter-1.2.1.xpi` のように版の番号付きです。パソコンもスマホも同じファイルです。Firefox 128 以降が必要です。
 
 ### スマホ（Android）
 
-1. スマホの Firefox で [最新版の ynewsfilter.xpi](https://github.com/wakanmuri/YnewsFilter/releases/latest/download/ynewsfilter.xpi) を開き、ダウンロードします。
+1. スマホのブラウザで [最新版のページ](https://github.com/wakanmuri/YnewsFilter/releases/latest) を開き、下の「Assets」にある `ynewsfilter-（版）.xpi` を押してダウンロードします。
 2. 隠しメニューを出します。Firefox の「設定」→ いちばん下の「Firefox について」を開き、Firefox のロゴを 5 回続けてタップします。「デバッグメニューが有効になりました」と出れば成功です。
-3. 「設定」に戻ると「**ファイルから拡張機能をインストール**」（Install extension from file）が増えています。押して、ダウンロードした `ynewsfilter.xpi` を選びます。
+3. 「設定」に戻ると「**ファイルから拡張機能をインストール**」（Install extension from file）が増えています。押して、ダウンロードした `ynewsfilter-（版）.xpi` を選びます。
 4. 確認が出たら「追加」を押します。
 5. Yahoo!ニュースを開きます。記事が隠れないときは、Firefox のメニュー →「拡張機能」→「YnewsFilter」を開き、「**アクセスを許可する**」を押してください（下の「Firefox で記事が隠れないとき」も参照）。
 
@@ -66,7 +66,7 @@ Firefox 用は、Mozilla の確認（署名）を受けた 1 つのファイル 
 
 ### パソコン
 
-1. Firefox で [最新版の ynewsfilter.xpi](https://github.com/wakanmuri/YnewsFilter/releases/latest/download/ynewsfilter.xpi) を開きます。
+1. Firefox で [最新版のページ](https://github.com/wakanmuri/YnewsFilter/releases/latest) を開き、下の「Assets」にある `ynewsfilter-（版）.xpi` を押します。
 2. 「追加」を押します。
 
 ### Firefox で記事が隠れないとき
@@ -122,7 +122,7 @@ Firefox では、入れた直後に Yahoo!ニュースのページへのアク�
 
 ### Firefox
 
-最新版の `ynewsfilter.xpi` を、入れたときと同じ手順でもう一度入れます。禁止ワードはそのまま残ります。
+最新版の `ynewsfilter-（版）.xpi` を、入れたときと同じ手順でもう一度入れます。禁止ワードはそのまま残ります。入れ終わったら、ダウンロードした古い xpi は消してかまいません。
 
 ### Chrome など
 
@@ -174,7 +174,7 @@ Chrome 用の `manifest.json` を元に、`scripts/build-firefox.mjs` が Firefo
    WEB_EXT_API_KEY=... WEB_EXT_API_SECRET=... npm run sign:firefox
    ```
 
-3. `dist/firefox-signed/` にできた `.xpi` を `ynewsfilter.xpi` という名前にして、GitHub の Release に添付します。README のダウンロードリンクは、最新の Release のこのファイルを指しています。
+3. `dist/firefox-signed/` にできた `ynewsfilter-（版）.xpi` を、GitHub の Release に添付します。README のリンクは最新の Release のページを指しているので、README を書き換える必要はありません。
 
 | パス | 役割 |
 | --- | --- |

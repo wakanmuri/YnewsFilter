@@ -8,6 +8,6 @@
     "test": "node --test test/*.js",
     "build:firefox": "node scripts/build-firefox.mjs",
     "lint:firefox": "npm run build:firefox && npx --yes web-ext@8 lint --source-dir dist/firefox",
-    "sign:firefox": "npm run build:firefox && npx --yes web-ext@8 sign --source-dir dist/firefox --artifacts-dir dist/firefox-signed --channel unlisted"
+    "sign:firefox": "npm run build:firefox && npx --yes web-ext@8 sign --source-dir dist/firefox --artifacts-dir dist/firefox-signed --channel unlisted && node scripts/name-signed-xpi.mjs"
   }
 }
