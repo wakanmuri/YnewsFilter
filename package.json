@@ -1,6 +1,6 @@
 {
   "name": "ynews-filter",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "license": "MIT",
   "description": "Yahoo!ニュースのタイトル一覧から禁止ワードに一致する記事を非表示にするブラウザ拡張（Chrome・Firefox）",
