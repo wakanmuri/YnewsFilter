@@ -33,7 +33,48 @@
     return { changed: true, backedUp };
   }
 
-  const api = { MAIN_FILE, backupFileName, readMain, writeMain };
+  // 行に分ける（最後の改行は区切りとして扱い、空の行を余分に作らない）。
+  function toLines(text) {
+    if (!text) return [];
+    const lines = text.split('\n');
+    if (lines[lines.length - 1] === '') lines.pop();
+    return lines;
+  }
+
+  // 3 つの内容を行ごとにまとめる。禁止ワードは 1 行に 1 つなので、行の足し引きで考える。
+  //   base   … 最後に Drive と揃えた内容（不明なら null）
+  //   local  … この端末の今の内容
+  //   remote … Drive の今の内容
+  // base から local への変更（足した行・消した行）を、remote に当てはめた内容を返す。
+  // 足した行は、local でその前にある行の直後に入れる（見出しのコメントの下などに収まるように）。
+  // base が不明なときは、どちらの行も消さずに足し合わせる。空の行は足し引きしない。
+  function mergeRules(base, local, remote) {
+    if (local === remote || base === remote) return local;
+    if (base === local) return remote;
+
+    const baseSet = new Set(toLines(base));
+    const localLines = toLines(local);
+    const localSet = new Set(localLines);
+    const removed = new Set([...baseSet].filter((line) => line.trim() !== '' && !localSet.has(line)));
+    const result = toLines(remote).filter((line) => !removed.has(line));
+
+    let anchor = -1;
+    for (const line of localLines) {
+      const at = result.indexOf(line);
+      if (at !== -1) {
+        anchor = at;
+        continue;
+      }
+      if (line.trim() === '' || baseSet.has(line)) continue; // 空行と、Drive 側で消された行は足さない
+      result.splice(anchor + 1, 0, line);
+      anchor += 1;
+    }
+
+    if (result.length === 0) return '';
+    return `${result.join('\n')}\n`;
+  }
+
+  const api = { MAIN_FILE, backupFileName, readMain, writeMain, mergeRules };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.YnewsDrive = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

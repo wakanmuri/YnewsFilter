@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { backupFileName, writeMain, readMain, MAIN_FILE } = require('../src/drive.js');
+const { backupFileName, writeMain, readMain, mergeRules, MAIN_FILE } = require('../src/drive.js');
 
 // メモリ上の store（drive-api.js の createStore と同じ read / write）。
 function fakeStore(initial = {}) {
@@ -61,4 +61,42 @@ test('内容が同じなら何も書かない', async () => {
 test('readMain は無いファイルで null を返す', async () => {
   assert.equal(await readMain(fakeStore()), null);
   assert.equal(await readMain(fakeStore({ 'NGwords.txt': 'x' })), 'x');
+});
+
+test('mergeRules: Drive が変わっていなければ、ローカルの変更をそのまま使う（許可が切れていた間の追加）', () => {
+  assert.equal(mergeRules('A\nB\n', 'A\nB\nC\n', 'A\nB\n'), 'A\nB\nC\n');
+});
+
+test('mergeRules: ローカルが変わっていなければ、Drive の内容を読み込む', () => {
+  assert.equal(mergeRules('A\nB\n', 'A\nB\n', 'A\nB\nD\n'), 'A\nB\nD\n');
+});
+
+test('mergeRules: 両方で足した語は、どちらも残す', () => {
+  assert.equal(mergeRules('A\nB\n', 'A\nB\nC\n', 'A\nB\nD\n'), 'A\nB\nC\nD\n');
+});
+
+test('mergeRules: 足した語は、ローカルでその前にある行の直後に入れる', () => {
+  const base = '# 芸能\nA\n# 政治\nB\n';
+  const local = '# 芸能\nA\nC\n# 政治\nB\n';
+  const remote = '# 芸能\nA\n# 政治\nB\nD\n';
+  assert.equal(mergeRules(base, local, remote), '# 芸能\nA\nC\n# 政治\nB\nD\n');
+});
+
+test('mergeRules: 片方で消した語は消え、もう片方の追加は残る', () => {
+  assert.equal(mergeRules('A\nB\nC\n', 'A\nC\n', 'A\nB\nC\nD\n'), 'A\nC\nD\n');
+  assert.equal(mergeRules('A\nB\nC\n', 'A\nB\nC\nE\n', 'A\nC\n'), 'A\nC\nE\n');
+});
+
+test('mergeRules: 最後に揃えた内容が不明なら、どちらの語も消さずに足し合わせる', () => {
+  assert.equal(mergeRules(null, 'A\nC\n', 'A\nB\n'), 'A\nC\nB\n');
+});
+
+test('mergeRules: 同じ語を両方で足しても 1 つだけ', () => {
+  assert.equal(mergeRules('A\n', 'A\nX\n', 'A\nX\n'), 'A\nX\n');
+  assert.equal(mergeRules('A\n', 'A\nX\nY\n', 'A\nX\n'), 'A\nX\nY\n');
+});
+
+test('mergeRules: 空行は足し引きしない', () => {
+  assert.equal(mergeRules('A\n\nB\n', 'A\nB\nC\n', 'A\n\nB\n'), 'A\nB\nC\n');
+  assert.equal(mergeRules('A\nB\n', 'A\n\nB\nC\n', 'A\nB\nD\n'), 'A\nB\nC\nD\n');
 });

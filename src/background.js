@@ -73,32 +73,11 @@ if (hasMenus) chrome.contextMenus.onClicked.addListener((info) => {
   });
 });
 
-// ---- Drive への書き込み（禁止ワードが変わったとき） ----
-async function pushToDrive(text) {
-  const store = await folderStore();
-  if (!store) return;
-  const { changed, backedUp } = await Drive.writeMain(store, text, new Date());
-  await chrome.storage.local.set({ driveSyncedText: text });
-  const note = backedUp ? '（前の内容は backup に保存）' : '';
-  await setStatus('ok', changed ? `Drive の ${Drive.MAIN_FILE} を更新しました${note}` : 'Drive の内容は最新です');
-}
-
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== 'local' || !changes.rulesText) return;
-  const text = changes.rulesText.newValue || '';
-  enqueue(async () => {
-    // Drive から読み込んだ内容を反映したときは、書き戻さない。
-    const { driveSyncedText } = await chrome.storage.local.get({ driveSyncedText: null });
-    if (driveSyncedText === text) return;
-    await pushToDrive(text);
-  });
-});
-
-// ---- Drive からの自動読み込み（記事ページを開いたとき・起動時） ----
-async function pullFromDrive(force) {
-  if (!force && Date.now() - lastPullAt < PULL_INTERVAL_MS) return;
-  lastPullAt = Date.now();
-
+// ---- Drive との同期 ----
+// ローカルと Drive の NGwords.txt を、最後に揃えた内容（driveSyncedText）を基準に行ごとにまとめる。
+// 片方だけが変わったときはそちらに揃え、両方が変わったときは、足した語・消した語をどちらも生かす。
+// 許可が切れている間に足した語や、別のパソコンで足した語が、上書きで消えないようにするため。
+async function syncWithDrive() {
   const store = await folderStore();
   if (!store) return;
 
@@ -107,35 +86,57 @@ async function pullFromDrive(force) {
 
   if (driveText === null) {
     // まだ NGwords.txt が無い。ローカルの内容があれば、それを初回として書き出す。
-    if (rulesText) await pushToDrive(rulesText);
+    if (!rulesText) return;
+    await Drive.writeMain(store, rulesText, new Date());
+    await chrome.storage.local.set({ driveSyncedText: rulesText });
+    await setStatus('ok', `Drive に ${Drive.MAIN_FILE} を作りました`);
     return;
   }
-  if (driveText === rulesText) {
-    await chrome.storage.local.set({ driveSyncedText: driveText });
+
+  const merged = Drive.mergeRules(driveSyncedText, rulesText, driveText);
+  // 先に driveSyncedText を更新しておくと、下の rulesText の変更で書き戻しが起きない。
+  await chrome.storage.local.set({ driveSyncedText: merged });
+  const { backedUp } = await Drive.writeMain(store, merged, new Date());
+  if (merged !== rulesText) await chrome.storage.local.set({ rulesText: merged });
+
+  const note = backedUp ? '（前の内容は backup に保存）' : '';
+  if (merged === rulesText && merged === driveText) {
     await setStatus('ok', `Drive の ${Drive.MAIN_FILE} と同じ内容です`);
-    return;
-  }
-  if (rulesText === driveSyncedText) {
-    // ローカルに未反映の変更がない → Drive の最新版を読み込む。
-    await chrome.storage.local.set({ driveSyncedText: driveText });
-    await chrome.storage.local.set({ rulesText: driveText });
+  } else if (merged === driveText) {
     await setStatus('ok', `Drive の ${Drive.MAIN_FILE} を読み込みました`);
-    return;
+  } else if (merged === rulesText) {
+    await setStatus('ok', `Drive の ${Drive.MAIN_FILE} を更新しました${note}`);
+  } else {
+    await setStatus('ok', `この端末と Drive の ${Drive.MAIN_FILE} の変更をまとめました${note}`);
   }
-  // ローカルの変更と Drive の内容が食い違う。どちらを残すか決められないので読み込まない。
-  await setStatus('conflict', `ローカルの禁止ワードと Drive の ${Drive.MAIN_FILE} が食い違うため、読み込みませんでした。設定画面で内容を確認して保存してください`);
+}
+
+// 禁止ワードが変わったら Drive にも反映する。
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local' || !changes.rulesText) return;
+  const text = changes.rulesText.newValue || '';
+  enqueue(async () => {
+    // Drive と揃えた結果を反映したときは、もう一度は同期しない。
+    const { driveSyncedText } = await chrome.storage.local.get({ driveSyncedText: null });
+    if (driveSyncedText === text) return;
+    await syncWithDrive();
+  });
+});
+
+// ---- Drive からの自動読み込み（記事ページを開いたとき・起動時） ----
+async function pullFromDrive(force) {
+  if (!force && Date.now() - lastPullAt < PULL_INTERVAL_MS) return;
+  lastPullAt = Date.now();
+  await syncWithDrive();
 }
 
 chrome.runtime.onMessage.addListener((message) => {
   if (message && message.type === 'ynews-pull') {
     enqueue(() => pullFromDrive(Boolean(message.force)));
   }
-  // 設定画面の「保存」から呼ばれる。内容が前と同じでも、ローカルの内容で Drive を揃える（食い違いの解消）。
+  // 設定画面の「保存」から呼ばれる。内容が前と同じでも、Drive と揃え直す。
   if (message && message.type === 'ynews-push') {
-    enqueue(async () => {
-      const { rulesText } = await chrome.storage.local.get({ rulesText: '' });
-      await pushToDrive(rulesText);
-    });
+    enqueue(() => syncWithDrive());
   }
   return false;
 });
