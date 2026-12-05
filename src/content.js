@@ -36,11 +36,10 @@
   let badgeList = null;
 
   // 見出しテキストで枠を探し、#contentsWrap 直下の要素を返す（見つからなければ見出しの section か見出し自身）。
-  // prefix: true なら、見出しの文字列が text で始まるものを対象にする（時刻などが後ろに付く見出し用）。
-  function blockByHeading(text, { prefix = false, tags = 'h2' } = {}) {
-    const matches = (t) => (prefix ? t.startsWith(text) : t === text);
-    return [...document.querySelectorAll(tags)]
-      .filter((h) => matches(h.textContent.trim()))
+  // パソコン版の枠用。
+  function blockByHeading(text) {
+    return [...document.querySelectorAll('h2')]
+      .filter((h) => h.textContent.trim() === text)
       .map((h) => {
         let el = h;
         let parent = h.parentElement;
@@ -51,6 +50,45 @@
         if (parent && parent.id === 'contentsWrap') return el;
         return h.closest('section') || h;
       });
+  }
+
+  const HEADING_SELECTOR = 'h1, h2, h3, h4';
+  const startsWithLabel = (el, label) => el.textContent.trim().startsWith(label);
+
+  // スマホ版の枠用。label で始まる文字を手がかりに、その枠だけを返す。
+  // スマホ版には #contentsWrap が無く、近くの section が記事一覧全体のこともあるので、
+  // 「文字が label で始まり、ほかの見出しを含まない」あいだだけ親へ広げる。
+  // 見出しと中身が別々の箱で並んでいるとき（親の文字も label で始まるとき）は、
+  // 次の見出しを含む箱の手前までを枠とみなす。
+  // inLink: リンクの中の文字も手がかりにする（記事タイトルを誤って拾わないよう、既定は false）。
+  function frameByLabel(label, { inLink = false } = {}) {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const found = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.nodeValue.trim().startsWith(label)) continue;
+      const start = node.parentElement;
+      if (!start || (!inLink && start.closest('a'))) continue;
+      const ownHeadings = new Set(start.matches(HEADING_SELECTOR) ? [start] : []);
+      const hasOtherHeading = (el) => [...el.querySelectorAll(HEADING_SELECTOR)].some((h) => !ownHeadings.has(h));
+      let el = start;
+      while (el.parentElement && el.parentElement !== document.body) {
+        const parent = el.parentElement;
+        if (!startsWithLabel(parent, label) || hasOtherHeading(parent)) break;
+        el = parent;
+      }
+      found.push(el);
+      const parent = el.parentElement;
+      if (parent && parent !== document.body && startsWithLabel(parent, label)) {
+        for (
+          let next = el.nextElementSibling;
+          next && !next.matches(HEADING_SELECTOR) && !next.querySelector(HEADING_SELECTOR);
+          next = next.nextElementSibling
+        ) {
+          found.push(next);
+        }
+      }
+    }
+    return found;
   }
 
   const BLOCKS = [
@@ -88,18 +126,11 @@
     },
     { key: 'blockLive', find: () => blockByHeading('Yahoo!ニュース ライブ') },
     { key: 'blockYcomTrend', find: () => blockByHeading('ヤフコメ トレンド') },
-    // スマートフォン版（Firefox など）の枠。見出しの文字で探す。
-    { key: 'blockYcomTopic', find: () => blockByHeading('ヤフコメで話題', { prefix: true, tags: 'h2, h3' }) },
-    { key: 'blockSurgeWords', find: () => blockByHeading('急上昇ワード', { prefix: true, tags: 'h2, h3' }) },
-    { key: 'blockThreads', find: () => blockByHeading('みんなのスレッド', { prefix: true, tags: 'h2, h3' }) },
-    {
-      key: 'blockFollowYcom',
-      // 「フォロー中のヤフコメを見る」は見出しではなくリンクなので、リンクの文字で探す（行ごと隠す）。
-      find: () =>
-        [...document.querySelectorAll('a')]
-          .filter((a) => a.textContent.trim() === 'フォロー中のヤフコメを見る')
-          .map((a) => a.closest('li') || a),
-    },
+    // スマートフォン版（Firefox など）の枠。見出しやリンクの文字で探す。
+    { key: 'blockYcomTopic', find: () => frameByLabel('ヤフコメで話題') },
+    { key: 'blockSurgeWords', find: () => frameByLabel('急上昇ワード') },
+    { key: 'blockThreads', find: () => frameByLabel('みんなのスレッド') },
+    { key: 'blockFollowYcom', find: () => frameByLabel('フォロー中のヤフコメを見る', { inLink: true }) },
   ];
 
   function applyBlocks() {
