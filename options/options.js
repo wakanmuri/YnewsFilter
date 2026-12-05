@@ -169,7 +169,16 @@
     setDriveHint(message, 'error');
   }
 
-  const BLOCK_KEYS = ['blockAds', 'blockSideAds', 'blockLive', 'blockYcomTrend'];
+  const BLOCK_KEYS = [
+    'blockAds',
+    'blockSideAds',
+    'blockLive',
+    'blockYcomTrend',
+    'blockYcomTopic',
+    'blockSurgeWords',
+    'blockThreads',
+    'blockFollowYcom',
+  ];
   for (const key of BLOCK_KEYS) {
     document.getElementById(key).addEventListener('change', (event) => {
       chrome.storage.local.set({ [key]: event.target.checked });
@@ -177,7 +186,18 @@
   }
 
   chrome.storage.local.get(
-    { rulesText: '', blockAds: true, blockSideAds: true, blockLive: true, blockYcomTrend: true, driveStatus: null },
+    {
+      rulesText: '',
+      blockAds: true,
+      blockSideAds: true,
+      blockLive: true,
+      blockYcomTrend: true,
+      blockYcomTopic: true,
+      blockSurgeWords: true,
+      blockThreads: true,
+      blockFollowYcom: true,
+      driveStatus: null,
+    },
     (items) => {
       textarea.value = items.rulesText;
       reparse();

@@ -16,6 +16,10 @@
     blockSideAds: true,
     blockLive: true,
     blockYcomTrend: true,
+    blockYcomTopic: true,
+    blockSurgeWords: true,
+    blockThreads: true,
+    blockFollowYcom: true,
   };
 
   let rules = [];
@@ -32,9 +36,11 @@
   let badgeList = null;
 
   // 見出しテキストで枠を探し、#contentsWrap 直下の要素を返す（見つからなければ見出しの section か見出し自身）。
-  function blockByHeading(text) {
-    return [...document.querySelectorAll('h2')]
-      .filter((h) => h.textContent.trim() === text)
+  // prefix: true なら、見出しの文字列が text で始まるものを対象にする（時刻などが後ろに付く見出し用）。
+  function blockByHeading(text, { prefix = false, tags = 'h2' } = {}) {
+    const matches = (t) => (prefix ? t.startsWith(text) : t === text);
+    return [...document.querySelectorAll(tags)]
+      .filter((h) => matches(h.textContent.trim()))
       .map((h) => {
         let el = h;
         let parent = h.parentElement;
@@ -82,6 +88,18 @@
     },
     { key: 'blockLive', find: () => blockByHeading('Yahoo!ニュース ライブ') },
     { key: 'blockYcomTrend', find: () => blockByHeading('ヤフコメ トレンド') },
+    // スマートフォン版（Firefox など）の枠。見出しの文字で探す。
+    { key: 'blockYcomTopic', find: () => blockByHeading('ヤフコメで話題', { prefix: true, tags: 'h2, h3' }) },
+    { key: 'blockSurgeWords', find: () => blockByHeading('急上昇ワード', { prefix: true, tags: 'h2, h3' }) },
+    { key: 'blockThreads', find: () => blockByHeading('みんなのスレッド', { prefix: true, tags: 'h2, h3' }) },
+    {
+      key: 'blockFollowYcom',
+      // 「フォロー中のヤフコメを見る」は見出しではなくリンクなので、リンクの文字で探す（行ごと隠す）。
+      find: () =>
+        [...document.querySelectorAll('a')]
+          .filter((a) => a.textContent.trim() === 'フォロー中のヤフコメを見る')
+          .map((a) => a.closest('li') || a),
+    },
   ];
 
   function applyBlocks() {
