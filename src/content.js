@@ -227,14 +227,18 @@
     const message = document.createElement('div');
     message.style.cssText = 'color:#b00020;font-size:12px;min-height:14px;';
 
+    // 追加しても閉じない（続けて別の語も足せるように）。閉じるのは「閉じる」ボタンだけ。
     function addWord(value) {
       const result = Edit.addRuleLine(rulesText, value);
       if (!result.added) {
+        message.style.color = '#b00020';
         message.textContent = result.reason;
         return;
       }
+      rulesText = result.text; // 保存の反映を待たずに、続けて追加したときの重複チェックに使う
       chrome.storage.local.set({ rulesText: result.text });
-      closePopover();
+      message.style.color = '#1b7f3b';
+      message.textContent = `「${value}」を追加しました`;
     }
 
     function section(label) {
@@ -404,18 +408,6 @@
     card.appendChild(button);
     placeAddButton(button, card);
   }
-
-  // ポップオーバーの外側をクリックしたら閉じる（ボタン自身のクリックは除く）。
-  document.addEventListener(
-    'click',
-    (event) => {
-      if (!popover) return;
-      if (popover.contains(event.target)) return;
-      if (event.target.closest && event.target.closest(`[${ADD_ATTR}]`)) return;
-      closePopover();
-    },
-    true
-  );
 
   function applyCards() {
     const seen = new Set();
