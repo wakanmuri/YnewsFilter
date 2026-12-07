@@ -208,6 +208,18 @@
     }
   }
 
+  // 小窓を「非表示」ボタンのすぐ下に置く。下に収まらず上なら収まるときは、ボタンの上に置く。
+  // 座標はページ全体に対する位置なので、スクロールすると記事と一緒に動く。
+  function placePopover(anchor) {
+    const rect = anchor.getBoundingClientRect();
+    const height = popover.offsetHeight;
+    let top = rect.bottom + 4;
+    if (top + height > window.innerHeight && rect.top - 4 - height >= 0) top = rect.top - 4 - height;
+    const left = Math.min(Math.max(8, rect.right - popover.offsetWidth), window.innerWidth - popover.offsetWidth - 8);
+    popover.style.top = `${top + window.scrollY}px`;
+    popover.style.left = `${Math.max(8, left) + window.scrollX}px`;
+  }
+
   // 禁止ワードを選ぶ小さなメニュー。タイトル全体は候補にしない（語句単位で登録する）。
   function openPopover(anchor, card, link) {
     closePopover();
@@ -215,14 +227,12 @@
 
     popover = document.createElement('div');
     popover.style.cssText = [
-      'position:fixed', 'z-index:2147483647', 'background:#fff', 'color:#222',
+      // ページの中に置き、スクロールしても記事と一緒に動くようにする（閉じるまで残るため）。
+      'position:absolute', 'z-index:2147483647', 'background:#fff', 'color:#222',
       'border:1px solid #bbb', 'border-radius:6px', 'box-shadow:0 4px 12px rgba(0,0,0,.2)',
       'padding:8px', 'font:13px/1.4 sans-serif', 'display:flex', 'flex-direction:column',
       'gap:6px', 'width:280px', 'box-sizing:border-box',
     ].join(';');
-    const rect = anchor.getBoundingClientRect();
-    popover.style.top = `${Math.min(rect.bottom + 4, window.innerHeight - 260)}px`;
-    popover.style.left = `${Math.max(8, rect.right - 280)}px`;
 
     const message = document.createElement('div');
     message.style.cssText = 'color:#b00020;font-size:12px;min-height:14px;';
@@ -307,6 +317,7 @@
     popover.append(message, footer);
 
     document.body.appendChild(popover);
+    placePopover(anchor);
     editInput.focus();
     editInput.select();
   }
