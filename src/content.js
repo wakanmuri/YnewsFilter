@@ -238,7 +238,7 @@
       rulesText = result.text; // 保存の反映を待たずに、続けて追加したときの重複チェックに使う
       chrome.storage.local.set({ rulesText: result.text });
       message.style.color = '#1b7f3b';
-      message.textContent = `「${value}」を追加しました`;
+      message.textContent = `追加しました「${result.line}」`;
     }
 
     function section(label) {

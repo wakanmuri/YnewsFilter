@@ -104,3 +104,7 @@ test('findRedundant は不正な行を無視し、問題がなければ空を返
   assert.deepEqual(findRedundant('re:(未閉じ\nre:(未閉じ\n山田\n'), []);
   assert.deepEqual(findRedundant(''), []);
 });
+
+test('addRuleLine は登録した行（前後の空白を除いたもの）を line で返す', () => {
+  assert.equal(addRuleLine('', '  src:産経新聞 ').line, 'src:産経新聞');
+});

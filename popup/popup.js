@@ -50,9 +50,8 @@
       showMessage(result.reason, 'error');
       return;
     }
-    const added = input.value.trim();
     input.value = '';
-    save(result.text).then(() => showMessage(`「${added}」を追加しました`, 'ok'));
+    save(result.text).then(() => showMessage(`追加しました「${result.line}」`, 'ok'));
   });
 
   document.getElementById('openOptions').addEventListener('click', (event) => {

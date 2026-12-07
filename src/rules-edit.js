@@ -64,7 +64,7 @@
     }));
   }
 
-  // 1 行を追加する。成功時は { text, added: true }、失敗時は { text, added: false, reason } を返す。
+  // 1 行を追加する。成功時は { text, added: true, line }（line は登録した行）、失敗時は { text, added: false, reason } を返す。
   function addRuleLine(text, rawLine) {
     const line = String(rawLine || '').trim();
     if (!line) return { text, added: false, reason: '空の語は登録できません' };
@@ -93,7 +93,7 @@
 
     const body = String(text || '').replace(/\s*$/, '');
     const next = body ? `${body}\n${line}\n` : `${line}\n`;
-    return { text: next, added: true };
+    return { text: next, added: true, line };
   }
 
   // 指定した行番号の行を削除する。範囲外なら何もしない。
