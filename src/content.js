@@ -126,7 +126,14 @@
         return [...new Set(ads.map(wrapperOf))];
       },
     },
-    { key: 'blockLive', find: () => blockByHeading('Yahoo!ニュース ライブ') },
+    {
+      key: 'blockLive',
+      // パソコン版は見出し（h2）、スマホ版は「Yahoo!ニュース ライブ」で始まるリンクの行。
+      find: () => {
+        const pc = blockByHeading('Yahoo!ニュース ライブ');
+        return pc.length ? pc : frameByLabel('Yahoo!ニュース ライブ', { inLink: true });
+      },
+    },
     { key: 'blockYcomTrend', find: () => blockByHeading('ヤフコメ トレンド') },
     // スマートフォン版（Firefox など）の枠。見出しやリンクの文字で探す。
     { key: 'blockYcomTopic', find: () => frameByLabel('ヤフコメで話題') },
@@ -541,6 +548,10 @@
     document.body.appendChild(badge);
   }
 
+  function setText(el, text) {
+    if (el.textContent !== text) el.textContent = text;
+  }
+
   function updateBadge(hiddenNow) {
     if (rules.length === 0) {
       if (badge) badge.style.display = 'none';
@@ -549,10 +560,9 @@
     }
     ensureBadge();
     badge.style.display = 'flex';
-    badgeCount.textContent = revealAll
-      ? 'YnewsFilter: 一時的に全件表示中'
-      : `YnewsFilter: ${hiddenNow} 件を非表示（一覧）`;
-    badgeToggle.textContent = revealAll ? 'フィルターを適用' : '一時的に全件表示';
+    // 同じ文字なら書き換えない（無駄な DOM の変化を起こさない）。
+    setText(badgeCount, revealAll ? 'YnewsFilter: 一時的に全件表示中' : `YnewsFilter: ${hiddenNow} 件を非表示（一覧）`);
+    setText(badgeToggle, revealAll ? 'フィルターを適用' : '一時的に全件表示');
     if (badgeList) renderList();
   }
 
@@ -579,8 +589,18 @@
   });
 
   // Yahoo!ニュースは SPA 的に記事を差し替えるため、DOM 変化を監視して再適用する。
-  // バッジ自身の追加・更新でも発火するが、applyAll は冪等なので問題ない。
-  new MutationObserver(scheduleApply).observe(document.body, { childList: true, subtree: true });
+  // 拡張機能自身の表示（右下の件数・小窓・「非表示」ボタン）の書き換えは無視する。
+  // 無視しないと、件数の書き換え → 再適用 → 件数の書き換え… と空回りし続け、スマホでは画面が固まる。
+  const isOwnNode = (node) => {
+    const el = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+    return !!el && (el.closest(`#${BADGE_ID}, [${ADD_ATTR}]`) || (popover && popover.contains(el)));
+  };
+  const isOwnChange = (record) =>
+    isOwnNode(record.target) ||
+    [...record.addedNodes, ...record.removedNodes].every((n) => n === popover || isOwnNode(n));
+  new MutationObserver((records) => {
+    if (!records.every(isOwnChange)) scheduleApply();
+  }).observe(document.body, { childList: true, subtree: true });
   // 幅が変わると見出しの折り返しが変わり、「非表示」ボタンが文字に重なることがあるため置き直す。
   window.addEventListener('resize', scheduleApply);
 
