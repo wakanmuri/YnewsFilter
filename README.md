@@ -188,6 +188,12 @@ Chrome 用の `manifest.json` を元に、`scripts/build-firefox.mjs` が Firefo
    WEB_EXT_API_KEY=... WEB_EXT_API_SECRET=... npm run sign:firefox
    ```
 
+   キーを 1Password に入れている場合は、[1Password CLI](https://developer.1password.com/docs/cli/)（`op`）で読み出して署名できます。エントリ「Firefox JWT sign」の「JWT issuer」「JWT secret」を使います（エントリ名は環境変数 `OP_JWT_ITEM` で変えられます）。
+
+   ```bash
+   npm run sign:firefox:op
+   ```
+
 3. `dist/firefox-signed/` にできた `ynewsfilter-（版）.xpi` を、GitHub の Release に添付します。README のリンクは最新の Release のページを指しているので、README を書き換える必要はありません。
 
 | パス | 役割 |
