@@ -63,7 +63,7 @@
   const driveStatus = document.getElementById('driveStatus');
   const driveAllow = document.getElementById('driveAllow');
 
-  // Drive の同期状態。許可が必要なときだけ「Drive を許可」を出す（ボタンは操作なので、ここで許可を求められる）。
+  // Google Drive の同期状態。許可が必要なときだけ「Google Drive を許可」を出す（ボタンは操作なので、ここで許可を求められる）。
   function showDriveStatus(state) {
     if (!state) {
       driveBox.hidden = true;
@@ -87,7 +87,7 @@
     if (await Folder.requestPermission(dir)) {
       chrome.runtime.sendMessage({ type: 'ynews-pull', force: true });
     } else {
-      showDriveStatus({ kind: 'error', text: 'Drive フォルダへのアクセスが許可されませんでした' });
+      showDriveStatus({ kind: 'error', text: 'Google Drive フォルダへのアクセスが許可されませんでした' });
     }
   });
 

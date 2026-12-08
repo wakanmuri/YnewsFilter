@@ -59,7 +59,7 @@
     }
   }
 
-  // 保存すると rulesText が変わり、background.js が Drive の NGwords.txt も更新する。
+  // 保存すると rulesText が変わり、background.js が Google Drive の NGwords.txt も更新する。
   saveButton.addEventListener('click', async () => {
     reparse();
     if (parsed.errors.length > 0) {
@@ -134,7 +134,7 @@
 
   // ---- Google Drive（Drive for desktop のローカルフォルダ）----
   // 保存・追加・削除のたびに NGwords.txt が更新される（background.js）。ここでは保存先の指定と、
-  // Drive の NGwords.txt を textarea に読み込む操作（保存するまで反映されない）を行う。
+  // Google Drive の NGwords.txt を textarea に読み込む操作（保存するまで反映されない）を行う。
   const Folder = globalThis.YnewsDriveFolder;
   const driveHint = document.getElementById('driveHint');
   const driveButtons = ['driveChange', 'driveLoad'].map((id) => document.getElementById(id));
@@ -174,7 +174,7 @@
       showDriveFolder(dir);
       await ensurePermission(dir);
       chrome.runtime.sendMessage({ type: 'ynews-pull', force: true });
-      setDriveHint(`保存先を「${dir.name}」にしました。Drive の内容を確認しています…`, 'ok');
+      setDriveHint(`保存先を「${dir.name}」にしました。Google Drive の内容を確認しています…`, 'ok');
     } catch (error) {
       if (error && error.name === 'AbortError') return; // 選択画面を閉じただけ
       setDriveHint(`失敗しました: ${error.message || error}`, 'error');
@@ -191,7 +191,7 @@
       await ensurePermission(dir);
       const text = await Drive.readMain(Folder.createStore(dir));
       if (text === null) {
-        setDriveHint(`Drive に ${Drive.MAIN_FILE} がまだありません。禁止ワードを追加すると作られます。`, 'error');
+        setDriveHint(`Google Drive に ${Drive.MAIN_FILE} がまだありません。禁止ワードを追加すると作られます。`, 'error');
         return;
       }
       textarea.value = text;

@@ -8,7 +8,7 @@ if (typeof importScripts === 'function') {
 const MENU_ID = 'ynews-add-selection';
 const FLASH_MS = 1500;
 const PULL_INTERVAL_MS = 5 * 60 * 1000; // 記事ページを開くたびに読むと重いので間隔を空ける
-const NEED_PERMISSION_TEXT = '保存先フォルダへの許可が必要です（ポップアップの「Drive を許可」を押してください）';
+const NEED_PERMISSION_TEXT = '保存先フォルダへの許可が必要です（ポップアップの「Google Drive を許可」を押してください）';
 
 const Drive = globalThis.YnewsDrive;
 const Folder = globalThis.YnewsDriveFolder;
@@ -17,7 +17,7 @@ let queue = Promise.resolve();
 
 // 読み書きを 1 つずつ順番に行う（編集と読み込みが重ならないように）。
 function enqueue(task) {
-  queue = queue.then(task).catch((error) => setStatus('error', `Drive の処理に失敗: ${error.message || error}`));
+  queue = queue.then(task).catch((error) => setStatus('error', `Google Drive の処理に失敗: ${error.message || error}`));
   return queue;
 }
 
@@ -74,7 +74,7 @@ if (hasMenus) chrome.contextMenus.onClicked.addListener((info) => {
 });
 
 // ---- Drive との同期 ----
-// ローカルと Drive の NGwords.txt を、最後に揃えた内容（driveSyncedText）を基準に行ごとにまとめる。
+// ローカルと Google Drive の NGwords.txt を、最後に揃えた内容（driveSyncedText）を基準に行ごとにまとめる。
 // 片方だけが変わったときはそちらに揃え、両方が変わったときは、足した語・消した語をどちらも生かす。
 // 許可が切れている間に足した語や、別のパソコンで足した語が、上書きで消えないようにするため。
 async function syncWithDrive() {
@@ -89,7 +89,7 @@ async function syncWithDrive() {
     if (!rulesText) return;
     await Drive.writeMain(store, rulesText, new Date());
     await chrome.storage.local.set({ driveSyncedText: rulesText });
-    await setStatus('ok', `Drive に ${Drive.MAIN_FILE} を作りました`);
+    await setStatus('ok', `Google Drive に ${Drive.MAIN_FILE} を作りました`);
     return;
   }
 
@@ -101,17 +101,17 @@ async function syncWithDrive() {
 
   const note = backupName ? `（書き換える前の内容は ${backupName} に残しました）` : '';
   if (merged === rulesText && merged === driveText) {
-    await setStatus('ok', `Drive の ${Drive.MAIN_FILE} と同じ内容です`);
+    await setStatus('ok', `Google Drive の ${Drive.MAIN_FILE} と同じ内容です`);
   } else if (merged === driveText) {
-    await setStatus('ok', `Drive の ${Drive.MAIN_FILE} を読み込みました`);
+    await setStatus('ok', `Google Drive の ${Drive.MAIN_FILE} を読み込みました`);
   } else if (merged === rulesText) {
-    await setStatus('ok', `Drive の ${Drive.MAIN_FILE} を更新しました${note}`);
+    await setStatus('ok', `Google Drive の ${Drive.MAIN_FILE} を更新しました${note}`);
   } else {
-    await setStatus('ok', `この端末と Drive の ${Drive.MAIN_FILE} の変更をまとめました${note}`);
+    await setStatus('ok', `この端末と Google Drive の ${Drive.MAIN_FILE} の変更をまとめました${note}`);
   }
 }
 
-// 禁止ワードが変わったら Drive にも反映する。
+// 禁止ワードが変わったら Google Drive にも反映する。
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local' || !changes.rulesText) return;
   const text = changes.rulesText.newValue || '';
