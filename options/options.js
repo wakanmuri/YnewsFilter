@@ -85,7 +85,7 @@
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'ynewsfilter-rules.txt';
+    link.download = 'NGwords.txt';
     link.click();
     URL.revokeObjectURL(url);
   });
