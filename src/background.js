@@ -134,7 +134,7 @@ chrome.runtime.onMessage.addListener((message) => {
   if (message && message.type === 'ynews-pull') {
     enqueue(() => pullFromDrive(Boolean(message.force)));
   }
-  // 設定画面の「保存」から呼ばれる。内容が前と同じでも、Drive と揃え直す。
+  // 設定画面の「反映」から呼ばれる。内容が前と同じでも、Google Drive と揃え直す。
   if (message && message.type === 'ynews-push') {
     enqueue(() => syncWithDrive());
   }

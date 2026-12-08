@@ -34,14 +34,14 @@
   <div id="errors"></div>
   <div id="warnings"></div>
   <p>
-    <button id="save">保存</button>
+    <button id="save">反映</button>
     <span id="status"></span>
   </p>
   <p>
     <button id="export" type="button">テキストに書き出す</button>
     <button id="import" type="button">テキストから読み込む</button>
     <input type="file" id="importFile" accept=".txt,text/plain" hidden>
-    <span class="hint" id="exportHint">書き出すと、保存する場所を選ぶ画面が出ます。入力欄の中身を <code>NGwords.txt</code> として保存します。読み込んだ内容は保存ボタンを押すまで反映されません。</span>
+    <span class="hint" id="exportHint">書き出すと、保存する場所を選ぶ画面が出ます。入力欄の中身を <code>NGwords.txt</code> として保存します。読み込んだ内容は「反映」を押すまで使われません。</span>
   </p>
   <h2 style="font-size:16px;margin-top:24px">フォルダとの同期（任意）</h2>
   <p class="hint">使わなくても、禁止ワードはこのブラウザの中に保存されます。複数のパソコンで同じ禁止ワードを使いたいときだけ設定してください。</p>
@@ -51,7 +51,7 @@
   </p>
   <p>現在の保存先: <strong id="driveFolder">未設定</strong></p>
   <p class="hint" id="driveHint">
-    禁止ワードを保存・追加・削除すると、保存先フォルダの <code>NGwords.txt</code> が自動で更新されます。内容を変えるときは、前の内容が <code>NGwords-yyyymmdd.txt</code> に残ります（同じ日は上書き）。
+    禁止ワードを反映・追加・削除すると、保存先フォルダの <code>NGwords.txt</code> が自動で更新されます。内容を変えるときは、前の内容が <code>NGwords-yyyymmdd.txt</code> に残ります（同じ日は上書き）。
     YnewsFilter は記事ページを開くと、この <code>NGwords.txt</code> の最新版を読み込みます。
     保存先には、Google Drive for desktop・Dropbox・iCloud Drive などで同期されるフォルダ（例: 「マイドライブ/YnewsFilter」）を選びます。
   </p>
@@ -66,7 +66,7 @@
     <label><input type="checkbox" id="blockSurgeWords"> 「急上昇ワード」の枠（スマホ版）</label><br>
     <label><input type="checkbox" id="blockThreads"> 「みんなのスレッド」の枠（スマホ版）</label><br>
     <label><input type="checkbox" id="blockFollowYcom"> 「フォロー中のヤフコメを見る」の行（スマホ版）</label>
-    <p class="hint">変更はすぐ反映されます（保存ボタンは不要です）。</p>
+    <p class="hint">変更はすぐ反映されます（「反映」ボタンは不要です）。</p>
   </fieldset>
 
   <fieldset>

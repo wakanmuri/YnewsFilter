@@ -64,14 +64,14 @@
     reparse();
     if (parsed.errors.length > 0) {
       status.className = 'error';
-      status.textContent = '不正なルールがあるため保存しませんでした';
+      status.textContent = '不正なルールがあるため反映しませんでした';
       return;
     }
     await chrome.storage.local.set({ rulesText: textarea.value });
     // 内容が前と同じでも Drive と揃えたいので、明示的に書き込みを依頼する。
     chrome.runtime.sendMessage({ type: 'ynews-push' });
     status.className = 'ok';
-    status.textContent = `保存しました（${parsed.rules.length} 件）`;
+    status.textContent = `反映しました（${parsed.rules.length} 件）`;
   });
 
   textarea.addEventListener('input', () => {
@@ -86,7 +86,7 @@
   const canPickSaveFile = typeof window.showSaveFilePicker === 'function';
   if (!canPickSaveFile) {
     document.getElementById('exportHint').innerHTML =
-      '書き出すと、入力欄の中身が <code>NGwords.txt</code> として、ブラウザのダウンロード先（スマホでは「ダウンロード」フォルダ）に保存されます。読み込んだ内容は保存ボタンを押すまで反映されません。';
+      '書き出すと、入力欄の中身が <code>NGwords.txt</code> として、ブラウザのダウンロード先（スマホでは「ダウンロード」フォルダ）に保存されます。読み込んだ内容は「反映」を押すまで使われません。';
   }
 
   document.getElementById('export').addEventListener('click', async () => {
@@ -128,7 +128,7 @@
     textarea.value = await file.text();
     importFile.value = '';
     status.className = '';
-    status.textContent = '読み込みました（保存するまで反映されません）';
+    status.textContent = '読み込みました（「反映」を押すまで使われません）';
     reparse();
   });
 
@@ -196,7 +196,7 @@
       }
       textarea.value = text;
       reparse();
-      setDriveHint(`読み込みました（保存ボタンを押すと反映され、Drive の ${Drive.MAIN_FILE} も更新されます）`, 'ok');
+      setDriveHint(`読み込みました（「反映」を押すと使われ、Google Drive の ${Drive.MAIN_FILE} も更新されます）`, 'ok');
     } catch (error) {
       setDriveHint(`読み込みに失敗しました: ${error.message || error}`, 'error');
     }
