@@ -420,10 +420,19 @@
     placeAddButton(button, card);
   }
 
+  // 記事 ID（/articles/<ID>）。記事ページでは、ページ送り（?page=2）なども同じ記事 ID を指す。
+  function articleIdOf(path) {
+    const m = /\/articles\/([^/?#]+)/.exec(path);
+    return m ? m[1] : null;
+  }
+
   function applyCards() {
     const seen = new Set();
     let hiddenNow = 0;
+    const currentId = articleIdOf(location.pathname);
     document.querySelectorAll(ARTICLE_SELECTOR).forEach((link) => {
+      // 今読んでいる記事自身へのリンク（ページ番号・「次へ」など）は記事カードではない。
+      if (currentId && articleIdOf(link.pathname) === currentId) return;
       const card = cardOf(link);
       if (!card || seen.has(card)) return;
       seen.add(card);
