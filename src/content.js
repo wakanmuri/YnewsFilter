@@ -13,6 +13,7 @@
   const ADD_ATTR = 'data-ynews-add';
   const BADGE_ID = 'ynews-filter-badge';
   const FEED_END_ID = 'ynews-feed-end';
+  const LIST_ID = 'ynews-filter-list';
   // 読み込み中の枠が見えたまま、この時間だけ記事が増えなければ、一覧の終わりとみなす。
   const FEED_END_WAIT_MS = 8000;
   const DEBOUNCE_MS = 100;
@@ -534,13 +535,14 @@
   // 非表示中の記事と、それを隠した語の一覧。
   function renderList() {
     if (!badgeList) return;
-    badgeList.replaceChildren();
+    const body = badgeList.lastElementChild;
+    body.replaceChildren();
     const hidden = [...document.querySelectorAll(`[${HIDDEN_ATTR}]`)];
     if (hidden.length === 0) {
       const empty = document.createElement('div');
       empty.textContent = revealAll ? '一時的に全件表示中です' : '非表示中の記事はありません';
       empty.style.cssText = 'color:#ccc;padding:4px 0;';
-      badgeList.appendChild(empty);
+      body.appendChild(empty);
       return;
     }
     for (const card of hidden) {
@@ -553,8 +555,43 @@
       reason.textContent = `← 語：${card.getAttribute(HIDDEN_ATTR)}`;
       reason.style.cssText = 'color:#ffd27a;font-size:12px;';
       row.append(title, reason);
-      badgeList.appendChild(row);
+      body.appendChild(row);
     }
+  }
+
+  // 一覧を開く。右下の表示の真上に置き、見出しの行に「閉じる」を付ける。
+  // スマホでは右下の表示が 2 行になって背が高いので、実際の高さから位置を決める。
+  function openList() {
+    badgeList = document.createElement('div');
+    badgeList.id = LIST_ID;
+    badgeList.style.cssText = [
+      'position:fixed', 'right:12px', `bottom:${12 + badge.offsetHeight + 8}px`, 'z-index:2147483647',
+      'background:#333', 'color:#fff', 'font:12px/1.4 sans-serif',
+      'border-radius:6px', 'box-shadow:0 2px 8px rgba(0,0,0,.3)', 'width:min(320px, calc(100vw - 24px))',
+      'max-height:50vh', 'display:flex', 'flex-direction:column', 'box-sizing:border-box',
+    ].join(';');
+    const head = document.createElement('div');
+    head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-bottom:1px solid #555;';
+    const label = document.createElement('span');
+    label.textContent = '非表示中の記事';
+    label.style.cssText = 'font-weight:bold;';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '閉じる';
+    close.style.cssText = 'font:inherit;cursor:pointer;border:1px solid #fff;background:transparent;color:#fff;border-radius:4px;padding:2px 10px;';
+    close.addEventListener('click', closeList);
+    head.append(label, close);
+    const body = document.createElement('div');
+    body.style.cssText = 'overflow-y:auto;padding:4px 10px 8px;';
+    badgeList.append(head, body);
+    document.body.appendChild(badgeList);
+    renderList();
+  }
+
+  function closeList() {
+    if (!badgeList) return;
+    badgeList.remove();
+    badgeList = null;
   }
 
   // 画面右下の小さな表示。非表示件数、一覧、一時的な全件表示の切り替え。
@@ -572,22 +609,7 @@
     badgeCount = document.createElement('button');
     badgeCount.type = 'button';
     badgeCount.style.cssText = 'font:inherit;cursor:pointer;border:none;background:transparent;color:#fff;padding:0;text-decoration:underline;';
-    badgeCount.addEventListener('click', () => {
-      if (badgeList) {
-        badgeList.remove();
-        badgeList = null;
-        return;
-      }
-      badgeList = document.createElement('div');
-      badgeList.style.cssText = [
-        'position:fixed', 'right:12px', 'bottom:56px', 'z-index:2147483647',
-        'background:#333', 'color:#fff', 'font:12px/1.4 sans-serif', 'padding:8px 10px',
-        'border-radius:6px', 'box-shadow:0 2px 8px rgba(0,0,0,.3)', 'width:320px',
-        'max-height:50vh', 'overflow-y:auto',
-      ].join(';');
-      document.body.appendChild(badgeList);
-      renderList();
-    });
+    badgeCount.addEventListener('click', () => (badgeList ? closeList() : openList()));
 
     badgeToggle = document.createElement('button');
     badgeToggle.type = 'button';
@@ -646,11 +668,11 @@
   // 無視しないと、件数の書き換え → 再適用 → 件数の書き換え… と空回りし続け、スマホでは画面が固まる。
   const isOwnNode = (node) => {
     const el = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
-    return !!el && (el.closest(`#${BADGE_ID}, #${FEED_END_ID}, [${ADD_ATTR}]`) || (popover && popover.contains(el)));
+    return !!el && (el.closest(`#${BADGE_ID}, #${LIST_ID}, #${FEED_END_ID}, [${ADD_ATTR}]`) || (popover && popover.contains(el)));
   };
   const isOwnChange = (record) =>
     isOwnNode(record.target) ||
-    [...record.addedNodes, ...record.removedNodes].every((n) => n === popover || isOwnNode(n));
+    [...record.addedNodes, ...record.removedNodes].every((n) => n === popover || n === badgeList || isOwnNode(n));
   new MutationObserver((records) => {
     if (!records.every(isOwnChange)) scheduleApply();
   }).observe(document.body, { childList: true, subtree: true });
