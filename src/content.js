@@ -594,6 +594,32 @@
     badgeList = null;
   }
 
+  // スマホなど幅の狭い画面。帯を 1 行に詰め、下へスクロールしているあいだは隠す。
+  const narrowScreen = window.matchMedia('(max-width: 600px)');
+  const SCROLL_THRESHOLD = 8; // px。指の小さなぶれでは出し入れしない
+  let lastScrollY = window.scrollY;
+  let badgeTucked = false;
+
+  function setBadgeTucked(tucked) {
+    if (!badge || tucked === badgeTucked) return;
+    badgeTucked = tucked;
+    badge.style.transform = tucked ? 'translateY(calc(100% + 24px))' : '';
+  }
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      const y = window.scrollY;
+      const delta = y - lastScrollY;
+      if (Math.abs(delta) < SCROLL_THRESHOLD) return;
+      lastScrollY = y;
+      // 一覧を開いているあいだと、幅の広い画面では隠さない。ページの先頭付近では出しておく。
+      if (!narrowScreen.matches || badgeList || y < 100) setBadgeTucked(false);
+      else setBadgeTucked(delta > 0);
+    },
+    { passive: true }
+  );
+
   // 画面右下の小さな表示。非表示件数、一覧、一時的な全件表示の切り替え。
   function ensureBadge() {
     if (badge) return;
@@ -603,7 +629,8 @@
       'position:fixed', 'right:12px', 'bottom:12px', 'z-index:2147483647',
       'background:#333', 'color:#fff', 'font:13px/1.4 sans-serif',
       'padding:6px 10px', 'border-radius:6px', 'box-shadow:0 2px 8px rgba(0,0,0,.3)',
-      'display:flex', 'gap:8px', 'align-items:center',
+      'display:flex', 'gap:8px', 'align-items:center', 'white-space:nowrap',
+      'transition:transform .2s ease',
     ].join(';');
 
     badgeCount = document.createElement('button');
@@ -636,8 +663,14 @@
     ensureBadge();
     badge.style.display = 'flex';
     // 同じ文字なら書き換えない（無駄な DOM の変化を起こさない）。
-    setText(badgeCount, revealAll ? 'YnewsFilter: 一時的に全件表示中' : `YnewsFilter: ${hiddenNow} 件を非表示（一覧）`);
-    setText(badgeToggle, revealAll ? 'フィルターを適用' : '一時的に全件表示');
+    // スマホなど幅の狭い画面では、1 行に収まる短い文字にする。
+    if (narrowScreen.matches) {
+      setText(badgeCount, revealAll ? '全件表示中' : `${hiddenNow}件非表示`);
+      setText(badgeToggle, revealAll ? '適用' : '全件表示');
+    } else {
+      setText(badgeCount, revealAll ? 'YnewsFilter: 一時的に全件表示中' : `YnewsFilter: ${hiddenNow} 件を非表示（一覧）`);
+      setText(badgeToggle, revealAll ? 'フィルターを適用' : '一時的に全件表示');
+    }
     if (badgeList) renderList();
   }
 
