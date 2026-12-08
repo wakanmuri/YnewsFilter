@@ -28,7 +28,7 @@ test('固定のファイル名は NGwords.txt', () => {
 test('NGwords.txt が無ければ作るだけで、backup は作らない', async () => {
   const store = fakeStore();
   const result = await writeMain(store, '山田\n', new Date(2026, 11, 4));
-  assert.deepEqual(result, { changed: true, backedUp: false });
+  assert.deepEqual(result, { changed: true, backedUp: false, backupName: null });
   assert.equal(store.files.get('NGwords.txt'), '山田\n');
   assert.equal(store.files.has('NGwords-20261204.txt'), false);
 });
@@ -36,7 +36,7 @@ test('NGwords.txt が無ければ作るだけで、backup は作らない', asyn
 test('内容が変わるときは、旧内容を backup に書いてから更新する', async () => {
   const store = fakeStore({ 'NGwords.txt': '山田\n' });
   const result = await writeMain(store, '山田\n鈴木\n', new Date(2026, 11, 4));
-  assert.deepEqual(result, { changed: true, backedUp: true });
+  assert.deepEqual(result, { changed: true, backedUp: true, backupName: 'NGwords-20261204.txt' });
   assert.equal(store.files.get('NGwords-20261204.txt'), '山田\n');
   assert.equal(store.files.get('NGwords.txt'), '山田\n鈴木\n');
 });
@@ -54,7 +54,7 @@ test('同じ日に何度更新しても backup は 1 つ（旧内容で上書き
 test('内容が同じなら何も書かない', async () => {
   const store = fakeStore({ 'NGwords.txt': '山田\n' });
   const result = await writeMain(store, '山田\n', new Date(2026, 11, 4));
-  assert.deepEqual(result, { changed: false, backedUp: false });
+  assert.deepEqual(result, { changed: false, backedUp: false, backupName: null });
   assert.equal(store.files.has('NGwords-20261204.txt'), false);
 });
 

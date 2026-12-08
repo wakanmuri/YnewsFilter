@@ -96,10 +96,10 @@ async function syncWithDrive() {
   const merged = Drive.mergeRules(driveSyncedText, rulesText, driveText);
   // 先に driveSyncedText を更新しておくと、下の rulesText の変更で書き戻しが起きない。
   await chrome.storage.local.set({ driveSyncedText: merged });
-  const { backedUp } = await Drive.writeMain(store, merged, new Date());
+  const { backupName } = await Drive.writeMain(store, merged, new Date());
   if (merged !== rulesText) await chrome.storage.local.set({ rulesText: merged });
 
-  const note = backedUp ? '（前の内容は backup に保存）' : '';
+  const note = backupName ? `（書き換える前の内容は ${backupName} に残しました）` : '';
   if (merged === rulesText && merged === driveText) {
     await setStatus('ok', `Drive の ${Drive.MAIN_FILE} と同じ内容です`);
   } else if (merged === driveText) {

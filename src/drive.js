@@ -20,17 +20,17 @@
   }
 
   // NGwords.txt を text に更新する。内容が変わる場合は、先に旧内容を backup に書き出す。
-  // 戻り値: { changed, backedUp }
+  // 戻り値: { changed, backedUp, backupName }（backupName は旧内容を書き出したファイル名、無ければ null）
   async function writeMain(store, text, date) {
     const old = await store.read(MAIN_FILE);
-    if (old === text) return { changed: false, backedUp: false };
-    let backedUp = false;
+    if (old === text) return { changed: false, backedUp: false, backupName: null };
+    let backupName = null;
     if (old !== null) {
-      await store.write(backupFileName(date || new Date()), old);
-      backedUp = true;
+      backupName = backupFileName(date || new Date());
+      await store.write(backupName, old);
     }
     await store.write(MAIN_FILE, text);
-    return { changed: true, backedUp };
+    return { changed: true, backedUp: backupName !== null, backupName };
   }
 
   // 行に分ける（最後の改行は区切りとして扱い、空の行を余分に作らない）。
