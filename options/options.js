@@ -80,14 +80,44 @@
   });
   sample.addEventListener('input', runTest);
 
-  document.getElementById('export').addEventListener('click', () => {
+  // 書き出し。保存場所を選ぶ画面（showSaveFilePicker）が使えるブラウザでは、毎回場所を選んでもらう。
+  // 使えないブラウザ（Firefox など）は、ブラウザのダウンロード先（スマホは「ダウンロード」フォルダ）に保存する。
+  const EXPORT_NAME = 'NGwords.txt';
+  const canPickSaveFile = typeof window.showSaveFilePicker === 'function';
+  if (!canPickSaveFile) {
+    document.getElementById('exportHint').innerHTML =
+      '書き出すと、入力欄の中身が <code>NGwords.txt</code> として、ブラウザのダウンロード先（スマホでは「ダウンロード」フォルダ）に保存されます。読み込んだ内容は保存ボタンを押すまで反映されません。';
+  }
+
+  document.getElementById('export').addEventListener('click', async () => {
+    if (canPickSaveFile) {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: EXPORT_NAME,
+          id: 'ynewsfilter-export',
+          types: [{ description: 'テキスト', accept: { 'text/plain': ['.txt'] } }],
+        });
+        const writable = await handle.createWritable();
+        await writable.write(textarea.value);
+        await writable.close();
+        status.className = 'ok';
+        status.textContent = `「${handle.name}」に書き出しました`;
+      } catch (error) {
+        if (error && error.name === 'AbortError') return; // 選択画面を閉じただけ
+        status.className = 'error';
+        status.textContent = `書き出しに失敗しました: ${error.message || error}`;
+      }
+      return;
+    }
     const blob = new Blob([textarea.value], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'NGwords.txt';
+    link.download = EXPORT_NAME;
     link.click();
     URL.revokeObjectURL(url);
+    status.className = 'ok';
+    status.textContent = `${EXPORT_NAME} をダウンロード先に書き出しました`;
   });
 
   const importFile = document.getElementById('importFile');
@@ -127,9 +157,21 @@
     }
   }
 
+  // 今の保存先フォルダの名前を出す。ブラウザはフォルダの名前だけを教え、場所（パス）は教えない。
+  const driveFolder = document.getElementById('driveFolder');
+  function showDriveFolder(dir) {
+    driveFolder.textContent = dir ? `「${dir.name}」フォルダ` : '未設定';
+  }
+  if (window.showDirectoryPicker) {
+    Folder.loadDirHandle().then(showDriveFolder, () => showDriveFolder(null));
+  } else {
+    driveFolder.textContent = 'このブラウザでは使えません';
+  }
+
   document.getElementById('driveChange').addEventListener('click', async () => {
     try {
       const dir = await Folder.pickFolder();
+      showDriveFolder(dir);
       await ensurePermission(dir);
       chrome.runtime.sendMessage({ type: 'ynews-pull', force: true });
       setDriveHint(`保存先を「${dir.name}」にしました。Drive の内容を確認しています…`, 'ok');

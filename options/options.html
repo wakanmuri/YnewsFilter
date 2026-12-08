@@ -41,7 +41,7 @@
     <button id="export" type="button">テキストに書き出す</button>
     <button id="import" type="button">テキストから読み込む</button>
     <input type="file" id="importFile" accept=".txt,text/plain" hidden>
-    <span class="hint">書き出すと、入力欄の中身が <code>NGwords.txt</code> としてブラウザのダウンロード先に保存されます（下の「保存先を選ぶ」のフォルダではありません）。読み込んだ内容は保存ボタンを押すまで反映されません。</span>
+    <span class="hint" id="exportHint">書き出すと、保存する場所を選ぶ画面が出ます。入力欄の中身を <code>NGwords.txt</code> として保存します。読み込んだ内容は保存ボタンを押すまで反映されません。</span>
   </p>
   <h2 style="font-size:16px;margin-top:24px">フォルダとの同期（任意）</h2>
   <p class="hint">使わなくても、禁止ワードはこのブラウザの中に保存されます。複数のパソコンで同じ禁止ワードを使いたいときだけ設定してください。</p>
@@ -49,6 +49,7 @@
     <button id="driveChange" type="button">保存先を選ぶ（変更）</button>
     <button id="driveLoad" type="button">Drive の NGwords.txt を読み込む</button>
   </p>
+  <p>現在の保存先: <strong id="driveFolder">未設定</strong></p>
   <p class="hint" id="driveHint">
     禁止ワードを保存・追加・削除すると、保存先フォルダの <code>NGwords.txt</code> が自動で更新されます。内容を変えるときは、前の内容が <code>NGwords-yyyymmdd.txt</code> に残ります（同じ日は上書き）。
     YnewsFilter は記事ページを開くと、この <code>NGwords.txt</code> の最新版を読み込みます。
