@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YnewsFilter",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Yahoo!ニュースのタイトル一覧から、禁止ワード（正規表現対応）に一致する記事を非表示にします。",
   "permissions": [
     "storage",
