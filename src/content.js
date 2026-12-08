@@ -6,6 +6,8 @@
   const Edit = globalThis.YnewsRulesEdit;
   // 記事リンクと、トピックス欄の見出しリンク（/pickup/ かつ data-cl-params に tpc_ を含むもの）。
   const ARTICLE_SELECTOR = 'a[href*="/articles/"], a[href*="/pickup/"][data-cl-params*="tpc_"]';
+  // 記事カードで媒体名の前に出る印。媒体名と取り違えないよう取り除く。
+  const BADGE_LABEL = /^専門家が推薦中\s*/;
   const HIDDEN_ATTR = 'data-ynews-hidden';
   const BLOCK_ATTR = 'data-ynews-block';
   const ADD_ATTR = 'data-ynews-add';
@@ -182,7 +184,8 @@
     let media = '';
     for (const span of card.querySelectorAll('span')) {
       if (span.closest('button')) continue;
-      const text = span.textContent.trim();
+      // 媒体名の前に付く「専門家が推薦中」の印は除く（印だけの span は飛ばす）。
+      const text = span.textContent.trim().replace(BADGE_LABEL, '');
       // 数字だけ（ランキングの順位）と、記号だけ（スマホ版トピックスの「;」など）は媒体名ではない。
       if (text && text.length <= 40 && !/^\d+$/.test(text) && /[\p{L}]/u.test(text)) {
         media = text;
