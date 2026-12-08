@@ -12,6 +12,9 @@
   const BLOCK_ATTR = 'data-ynews-block';
   const ADD_ATTR = 'data-ynews-add';
   const BADGE_ID = 'ynews-filter-badge';
+  const FEED_END_ID = 'ynews-feed-end';
+  // 読み込み中の枠が見えたまま、この時間だけ記事が増えなければ、一覧の終わりとみなす。
+  const FEED_END_WAIT_MS = 8000;
   const DEBOUNCE_MS = 100;
   const DEFAULT_BLOCK_OPTIONS = {
     blockAds: true,
@@ -462,9 +465,59 @@
     return hiddenNow;
   }
 
+  // スマホ版の「あなたにおすすめ」（#newsFeed）は、スクロールで 50 件ずつ読み込み、600〜700 件ほどで止まる。
+  // 止まったあとも「読み込み中」の灰色の枠（#newsFeed 直下の li）が残るので、
+  // 枠が見えたまま記事が増えなければ、枠を隠して「記事はここまで」と知らせる。
+  let feedLoader = null;
+  let feedEndTimer = null;
+  let feedEndCount = -1; // 終わりとみなしたときの件数（-1 はまだ終わっていない）
+  const feedItemCount = () => document.querySelectorAll('#newsFeed > ul > li').length;
+  const loaderObserver = new IntersectionObserver((entries) => {
+    const entry = entries[entries.length - 1];
+    clearTimeout(feedEndTimer);
+    if (entry.isIntersecting) waitForFeedEnd(feedItemCount());
+  });
+
+  // 枠が見えているあいだ、記事が増えていれば待ち直す（増えた記事がすべて隠れると、枠は見えたままになる）。
+  function waitForFeedEnd(count) {
+    feedEndTimer = setTimeout(() => {
+      if (!feedLoader || !feedLoader.isConnected || feedEndCount >= 0) return;
+      const now = feedItemCount();
+      if (now === count) markFeedEnd(count);
+      else waitForFeedEnd(now);
+    }, FEED_END_WAIT_MS);
+  }
+
+  function markFeedEnd(count) {
+    feedEndCount = count;
+    feedLoader.style.display = 'none';
+    if (!document.getElementById(FEED_END_ID)) {
+      const note = document.createElement('p');
+      note.id = FEED_END_ID;
+      note.textContent = 'YnewsFilter: 記事はここまでです。新しい記事を見るには、ページを再読み込みしてください。';
+      note.style.cssText = 'margin:16px;padding:12px;text-align:center;font:14px/1.5 sans-serif;color:#555;background:#f3f3f3;border-radius:6px';
+      feedLoader.after(note);
+    }
+  }
+
+  function watchFeedEnd() {
+    const loader = document.querySelector('#newsFeed > li');
+    // 終わりとみなしたあとで記事が増えたら（遅れて読み込まれたら）、元に戻す。
+    if (feedEndCount >= 0 && feedItemCount() !== feedEndCount) {
+      feedEndCount = -1;
+      if (feedLoader) feedLoader.style.display = '';
+      document.getElementById(FEED_END_ID)?.remove();
+    }
+    if (loader === feedLoader) return;
+    if (feedLoader) loaderObserver.unobserve(feedLoader);
+    feedLoader = loader;
+    if (feedLoader) loaderObserver.observe(feedLoader);
+  }
+
   function applyAll() {
     applyBlocks();
     updateBadge(applyCards());
+    watchFeedEnd();
   }
 
   function scheduleApply() {
@@ -593,7 +646,7 @@
   // 無視しないと、件数の書き換え → 再適用 → 件数の書き換え… と空回りし続け、スマホでは画面が固まる。
   const isOwnNode = (node) => {
     const el = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
-    return !!el && (el.closest(`#${BADGE_ID}, [${ADD_ATTR}]`) || (popover && popover.contains(el)));
+    return !!el && (el.closest(`#${BADGE_ID}, #${FEED_END_ID}, [${ADD_ATTR}]`) || (popover && popover.contains(el)));
   };
   const isOwnChange = (record) =>
     isOwnNode(record.target) ||
