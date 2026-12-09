@@ -225,13 +225,20 @@
   // 小窓を「非表示」ボタンのすぐ下に置く。下に収まらず上なら収まるときは、ボタンの上に置く。
   // 座標はページ全体に対する位置なので、スクロールすると記事と一緒に動く。
   function placePopover(anchor) {
+    const margin = 8;
+    // 画面より高くなっても下へはみ出さないよう、高さを表示エリア内に収めて中をスクロールさせる。
+    popover.style.maxHeight = `${window.innerHeight - margin * 2}px`;
+    popover.style.overflowY = 'auto';
     const rect = anchor.getBoundingClientRect();
     const height = popover.offsetHeight;
     let top = rect.bottom + 4;
-    if (top + height > window.innerHeight && rect.top - 4 - height >= 0) top = rect.top - 4 - height;
-    const left = Math.min(Math.max(8, rect.right - popover.offsetWidth), window.innerWidth - popover.offsetWidth - 8);
+    if (top + height > window.innerHeight - margin && rect.top - 4 - height >= margin) top = rect.top - 4 - height;
+    // 上にも下にも余裕がないときは、表示エリアの中に戻す（ページ末尾近くの非表示ボタンでも見切れないように）。
+    top = Math.min(top, window.innerHeight - margin - height);
+    top = Math.max(top, margin);
+    const left = Math.min(Math.max(margin, rect.right - popover.offsetWidth), window.innerWidth - popover.offsetWidth - margin);
     popover.style.top = `${top + window.scrollY}px`;
-    popover.style.left = `${Math.max(8, left) + window.scrollX}px`;
+    popover.style.left = `${Math.max(margin, left) + window.scrollX}px`;
   }
 
   // 禁止ワードを選ぶ小さなメニュー。タイトル全体は候補にしない（語句単位で登録する）。
