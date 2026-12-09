@@ -200,7 +200,7 @@ Chrome 用の `manifest.json` を元に、`scripts/build-firefox.mjs` が Firefo
    WEB_EXT_API_KEY=... WEB_EXT_API_SECRET=... npm run sign:firefox
    ```
 
-   キーを 1Password に入れている場合は、[1Password CLI](https://developer.1password.com/docs/cli/)（`op`）で読み出して署名できます。エントリ「Firefox JWT sign」の「JWT issuer」「JWT secret」を使います（エントリ名は環境変数 `OP_JWT_ITEM` で変えられます）。
+   キーを 1Password に入れている場合は、[1Password CLI](https://developer.1password.com/docs/cli/)（`op`）で読み出して署名できます。保管庫「APIs」のエントリ「Firefox JWT sign」の「JWT issuer」「JWT secret」を使います（保管庫は環境変数 `OP_VAULT`、エントリ名は `OP_JWT_ITEM` で変えられます）。環境変数 `OP_SERVICE_ACCOUNT_TOKEN` があれば、そのサービスアカウントで読み出します。
 
    ```bash
    npm run sign:firefox:op
