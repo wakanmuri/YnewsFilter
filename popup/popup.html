@@ -8,6 +8,7 @@
     body { font-family: -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif; width: 320px; margin: 0; padding: 12px; color: #222; font-size: 13px; }
     header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
     h1 { font-size: 15px; margin: 0; }
+    .version { font-size: 11px; color: #777; font-weight: normal; margin-left: 4px; }
     #count { color: #555; }
     form { display: flex; gap: 6px; }
     input[type="text"] { flex: 1; padding: 6px; font-size: 13px; box-sizing: border-box; min-width: 0; }
@@ -36,7 +37,7 @@
 </head>
 <body>
   <header>
-    <h1>YnewsFilter</h1>
+    <h1>YnewsFilter<span class="version" id="version"></span></h1>
     <span id="count"></span>
   </header>
 

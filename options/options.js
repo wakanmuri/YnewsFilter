@@ -9,6 +9,7 @@
   const warningsEl = document.getElementById('warnings');
   const sample = document.getElementById('sample');
   const testResult = document.getElementById('testResult');
+  document.getElementById('version').textContent = `v${chrome.runtime.getManifest().version}`;
 
   let parsed = M.parseRules('');
 
