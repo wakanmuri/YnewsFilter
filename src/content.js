@@ -252,7 +252,11 @@
   }
 
   function repositionPopover() {
-    if (popover && popoverAnchor) placePopover(popoverAnchor);
+    if (!popover || !popoverAnchor) return;
+    // 追加した語で記事が隠れると、「非表示」ボタンも表示されなくなり、位置が 0 になって左上へ飛ぶ。
+    // 表示されていない間は今の位置を保つ。
+    if (popoverAnchor.getClientRects().length === 0) return;
+    placePopover(popoverAnchor);
   }
 
   // 禁止ワードを選ぶ小さなメニュー。タイトル全体は候補にしない（語句単位で登録する）。
