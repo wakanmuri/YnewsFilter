@@ -6,6 +6,7 @@
   const empty = document.getElementById('empty');
   const count = document.getElementById('count');
   const message = document.getElementById('message');
+  document.getElementById('version').textContent = `v${chrome.runtime.getManifest().version}`;
 
   let rulesText = '';
 

@@ -215,30 +215,44 @@
     return [...new Set(parts)].slice(0, 8);
   }
 
+  let popoverAnchor = null;
+
   function closePopover() {
     if (popover) {
       popover.remove();
       popover = null;
     }
+    popoverAnchor = null;
+    window.removeEventListener('scroll', repositionPopover);
+    window.removeEventListener('resize', repositionPopover);
   }
 
-  // 小窓を「非表示」ボタンのすぐ下に置く。下に収まらず上なら収まるときは、ボタンの上に置く。
-  // 座標はページ全体に対する位置なので、スクロールすると記事と一緒に動く。
+  // 小窓を、表示エリアの中に収まる位置に置く。
+  // 「非表示」ボタンのすぐ下に置き、下に収まらず上なら収まるときは、ボタンの上に置く。
+  // 位置は表示エリア（viewport）基準の fixed にして、スクロールや画面の幅・高さの変化のたびに置き直す。
   function placePopover(anchor) {
+    if (!popover) return;
     const margin = 8;
-    // 画面より高くなっても下へはみ出さないよう、高さを表示エリア内に収めて中をスクロールさせる。
+    // 画面より大きくならないよう、幅と高さを表示エリアに合わせる（はみ出す分は小窓の中でスクロールする）。
+    popover.style.maxWidth = `${window.innerWidth - margin * 2}px`;
     popover.style.maxHeight = `${window.innerHeight - margin * 2}px`;
     popover.style.overflowY = 'auto';
     const rect = anchor.getBoundingClientRect();
-    const height = popover.offsetHeight;
+    const width = popover.offsetWidth;
+    const height = Math.min(popover.offsetHeight, window.innerHeight - margin * 2);
     let top = rect.bottom + 4;
     if (top + height > window.innerHeight - margin && rect.top - 4 - height >= margin) top = rect.top - 4 - height;
     // 上にも下にも余裕がないときは、表示エリアの中に戻す（ページ末尾近くの非表示ボタンでも見切れないように）。
     top = Math.min(top, window.innerHeight - margin - height);
     top = Math.max(top, margin);
-    const left = Math.min(Math.max(margin, rect.right - popover.offsetWidth), window.innerWidth - popover.offsetWidth - margin);
-    popover.style.top = `${top + window.scrollY}px`;
-    popover.style.left = `${Math.max(margin, left) + window.scrollX}px`;
+    let left = Math.min(rect.right - width, window.innerWidth - width - margin);
+    left = Math.max(left, margin);
+    popover.style.top = `${top}px`;
+    popover.style.left = `${left}px`;
+  }
+
+  function repositionPopover() {
+    if (popover && popoverAnchor) placePopover(popoverAnchor);
   }
 
   // 禁止ワードを選ぶ小さなメニュー。タイトル全体は候補にしない（語句単位で登録する）。
@@ -248,8 +262,8 @@
 
     popover = document.createElement('div');
     popover.style.cssText = [
-      // ページの中に置き、スクロールしても記事と一緒に動くようにする（閉じるまで残るため）。
-      'position:absolute', 'z-index:2147483647', 'background:#fff', 'color:#222',
+      // 表示エリアに対する位置にして、画面の外へはみ出さないようにする（位置は placePopover で決める）。
+      'position:fixed', 'z-index:2147483647', 'background:#fff', 'color:#222',
       'border:1px solid #bbb', 'border-radius:6px', 'box-shadow:0 4px 12px rgba(0,0,0,.2)',
       'padding:8px', 'font:13px/1.4 sans-serif', 'display:flex', 'flex-direction:column',
       'gap:6px', 'width:280px', 'box-sizing:border-box',
@@ -338,6 +352,9 @@
     popover.append(message, footer);
 
     document.body.appendChild(popover);
+    popoverAnchor = anchor;
+    window.addEventListener('scroll', repositionPopover, { passive: true });
+    window.addEventListener('resize', repositionPopover);
     placePopover(anchor);
     editInput.focus();
     editInput.select();
