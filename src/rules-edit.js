@@ -91,8 +91,9 @@
       return { text, added: false, reason: `「${coverer.raw}」が登録済みのため、追加しても変わりません` };
     }
 
-    const body = String(text || '').replace(/\s*$/, '');
-    const next = body ? `${body}\n${line}\n` : `${line}\n`;
+    // 新しい語は先頭に足す（最近足した語ほど上に来て、見つけやすいように）。
+    const body = String(text || '').replace(/^(?:[ \t]*\r?\n)+/, '').replace(/\s*$/, '');
+    const next = body ? `${line}\n${body}\n` : `${line}\n`;
     return { text: next, added: true, line };
   }
 

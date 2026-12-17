@@ -22,9 +22,10 @@ test('addRuleLine は空のテキストに 1 行目を書く', () => {
   assert.equal(r.text, '山田太郎\n');
 });
 
-test('addRuleLine は既存の末尾に改行を補って追記する', () => {
+test('addRuleLine は既存の先頭に追加する', () => {
   const r = addRuleLine('産経新聞\n\n', '山田太郎');
-  assert.equal(r.text, '産経新聞\n山田太郎\n');
+  assert.equal(r.text, '山田太郎\n産経新聞\n');
+  assert.equal(addRuleLine('A\nB', 'C').text, 'C\nA\nB\n');
 });
 
 test('addRuleLine は前後の空白を除く', () => {
