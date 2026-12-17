@@ -217,6 +217,14 @@
 
   let popoverAnchor = null;
 
+  // Esc キーで小窓を閉じる。編集欄以外にフォーカスがあっても効くよう、ページ全体で受ける。
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && popover) {
+      event.preventDefault();
+      closePopover();
+    }
+  }, true);
+
   function closePopover() {
     if (popover) {
       popover.remove();
@@ -314,8 +322,8 @@
     // 小窓のボタン。ページ側の CSS に左右されにくいよう、見た目をすべて指定する。
     function styleButton(button, primary) {
       button.style.cssText = [
-        'appearance:none', 'cursor:pointer', 'font:bold 13px/1 sans-serif', 'padding:7px 16px',
-        'border-radius:6px', 'min-width:72px',
+        'appearance:none', 'cursor:pointer', 'font:bold 12px/1 sans-serif', 'padding:4px 10px',
+        'border-radius:4px', 'min-width:48px',
         primary ? 'background:#1a73e8;color:#fff;border:1px solid #1a73e8' : 'background:#fff;color:#333;border:1px solid #999',
       ].join(';');
     }
