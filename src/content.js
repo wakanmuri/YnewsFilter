@@ -302,8 +302,22 @@
       button.type = 'button';
       button.textContent = label;
       button.style.cssText = 'padding:3px 8px;cursor:pointer;border:1px solid #bbb;border-radius:12px;background:#f7f7f7;';
-      button.addEventListener('click', () => addWord(value));
+      // 押しても登録はせず、編集欄に入れるだけ。「追加」を押したときに登録する。
+      button.addEventListener('click', () => {
+        editInput.value = value;
+        message.textContent = '';
+        editInput.focus();
+      });
       return button;
+    }
+
+    // 小窓のボタン。ページ側の CSS に左右されにくいよう、見た目をすべて指定する。
+    function styleButton(button, primary) {
+      button.style.cssText = [
+        'appearance:none', 'cursor:pointer', 'font:bold 13px/1 sans-serif', 'padding:7px 16px',
+        'border-radius:6px', 'min-width:72px',
+        primary ? 'background:#1a73e8;color:#fff;border:1px solid #1a73e8' : 'background:#fff;color:#333;border:1px solid #999',
+      ].join(';');
     }
 
     const chips = document.createElement('div');
@@ -319,7 +333,8 @@
     const editAdd = document.createElement('button');
     editAdd.type = 'button';
     editAdd.textContent = '追加';
-    editAdd.style.cssText = 'padding:4px 10px;cursor:pointer;align-self:flex-end;';
+    styleButton(editAdd, true);
+    editAdd.style.alignSelf = 'flex-end';
     editAdd.addEventListener('click', () => {
       const value = editInput.value.trim();
       if (value === title) {
@@ -336,7 +351,7 @@
     });
     popover.append(editInput, editAdd);
 
-    popover.appendChild(section('この記事の語（押すと追加）'));
+    popover.appendChild(section('この記事の語（押すと編集欄に入る）'));
     if (media) {
       // 媒体名（執筆元）だけを対象にする場合と、タイトルを含めてどこでも一致させる場合を分けて選べる。
       chips.appendChild(chip(`${media}（媒体名のみ）`, `src:${media}`));
@@ -350,7 +365,7 @@
     const close = document.createElement('button');
     close.type = 'button';
     close.textContent = '閉じる';
-    close.style.cssText = 'padding:4px 8px;cursor:pointer;color:#555;';
+    styleButton(close, false);
     close.addEventListener('click', closePopover);
     footer.appendChild(close);
     popover.append(message, footer);
