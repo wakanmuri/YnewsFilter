@@ -101,10 +101,16 @@
     {
       key: 'blockAds',
       // 広告枠は記事リンクを含まないため、広告の目印の class/id で探し、所属する li を隠す。
-      find: () =>
-        [...document.querySelectorAll('[class*="yads_ad"], [id^="vr_yads"]')].map(
+      // スマホ版の記事一覧の上にあるお知らせ枠（id が「inf_」で始まる）は、LINE NEWS の宣伝のときだけ隠す。
+      // 同じ枠に Yahoo! からのお知らせが出ることもあるため、枠ごと一律には隠さない。
+      find: () => [
+        ...[...document.querySelectorAll('[class*="yads_ad"], [id^="vr_yads"]')].map(
           (el) => el.closest('li') || el
         ),
+        ...[...document.querySelectorAll('[id^="inf_"]')].filter(
+          (el) => el.textContent.includes('LINE NEWS') || el.querySelector('a[href^="https://u.lin.ee/"]')
+        ),
+      ],
     },
     {
       key: 'blockSideAds',
