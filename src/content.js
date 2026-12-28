@@ -110,6 +110,9 @@
         ...[...document.querySelectorAll('[id^="inf_"]')].filter(
           (el) => el.textContent.includes('LINE NEWS') || el.querySelector('a[href^="https://u.lin.ee/"]')
         ),
+        // スマホ版のヘッダーの下に出る宣伝の行（「毎日引けるくじ」など）。行全体が 1 つのリンクで、
+        // 右の「ログイン」も一緒に消えるが、ログインはメニュー（≡）からもできる。
+        ...document.querySelectorAll('#yjsmhPremHeader'),
       ],
     },
     {
